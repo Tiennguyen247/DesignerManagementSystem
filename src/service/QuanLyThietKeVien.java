@@ -1,18 +1,22 @@
 package service;
+
 import java.io.BufferedWriter;
-import java.io.FileWriter;
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileReader;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import model.ThietKeVien;
+import model.ThietKeVienDoHoa;
+import model.ThietKeVienUIUX;
 
 public class QuanLyThietKeVien {
     private ArrayList<ThietKeVien> danhSachTKV;
+
     public QuanLyThietKeVien() {
         this.danhSachTKV = new ArrayList<>();
     }
@@ -23,7 +27,7 @@ public class QuanLyThietKeVien {
                 return tkv;
             }
         }
-        return null;    
+        return null;
     }
 
     public ArrayList<ThietKeVien> timKiemTheoTen(String tuKhoa) {
@@ -51,17 +55,12 @@ public class QuanLyThietKeVien {
         return false;
     }
 
-    public boolean suaTKV(String maTKV,ThietKeVien tkv) {
-        ThietKeVien tkvCanSua = timKiemTheoMa(maTKV);
-        if (tkvCanSua != null) {
-            tkvCanSua.setHoTen(tkv.getHoTen());
-            tkvCanSua.setNgaySinh(tkv.getNgaySinh());
-            tkvCanSua.setSoDT(tkv.getSoDT());
-            tkvCanSua.setChuyenNganh(tkv.getChuyenNganh());
-            tkvCanSua.setPhanMemChinh(tkv.getPhanMemChinh());
-            tkvCanSua.setSoNamKN(tkv.getSoNamKN());
-            tkvCanSua.setLuongCoBan(tkv.getLuongCoBan());
-            return true;
+    public boolean suaTKV(String maTKV, ThietKeVien tkv) {
+        for (int i = 0; i < danhSachTKV.size(); i++) {
+            if (danhSachTKV.get(i).getMaTKV().equalsIgnoreCase(maTKV)) {
+                danhSachTKV.set(i, tkv);
+                return true;
+            }
         }
         return false;
     }
@@ -71,34 +70,34 @@ public class QuanLyThietKeVien {
         if (tkvCanXoa != null) {
             danhSachTKV.remove(tkvCanXoa);
             return true;
-        }   
-        return false; 
-    } 
+        }
+        return false;
+    }
 
     public void sapXepTheoLuongGiamDan() {
-        danhSachTKV.sort((a, b) -> Double.compare(b.getLuongCoBan(), a.getLuongCoBan()));
+        danhSachTKV.sort((a, b) -> Double.compare(b.tinhThuNhap(), a.tinhThuNhap()));
     }
 
     public ArrayList<ThietKeVien> getDanhSachTKV() {
         return this.danhSachTKV;
-    }    
+    }
 
     public void ghiFile(String tenFile) {
-        try (BufferedWriter bw = new BufferedWriter(new FileWriter(tenFile))) {
+        try (BufferedWriter bw = new BufferedWriter(
+                new OutputStreamWriter(new FileOutputStream(tenFile), StandardCharsets.UTF_8))) {
             for (ThietKeVien tkv : danhSachTKV) {
-                String line = tkv.getMaTKV() + ";" + tkv.getHoTen() + ";" + tkv.getNgaySinh() + ";" + tkv.getSoDT() + ";" + tkv.getChuyenNganh() + ";" + tkv.getPhanMemChinh() + ";" + tkv.getSoNamKN() + ";" + tkv.getLuongCoBan();
-                bw.write(line);
+                bw.write(tkv.toFileString());
                 bw.newLine();
             }
             System.out.println("Ghi file thanh cong!");
         } catch (IOException e) {
             System.err.println("Loi khi ghi file: " + e.getMessage());
-        }        
+        }
     }
 
     public void docFile(String tenFile) {
         File file = new File(tenFile);
-        
+
         if (!file.exists()) {
             System.out.println("File chua ton tai");
             return;
@@ -106,7 +105,8 @@ public class QuanLyThietKeVien {
 
         danhSachTKV.clear();
 
-        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+        try (BufferedReader br = new BufferedReader(
+                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
             String line;
             while ((line = br.readLine()) != null) {
                 if (line.trim().isEmpty()) {
@@ -115,27 +115,40 @@ public class QuanLyThietKeVien {
 
                 String[] parts = line.split(";");
 
-                if (parts.length == 8) { 
-                    String maTKV = parts[0].trim();
-                    String hoTen = parts[1].trim();
-                    String ngaySinh = parts[2].trim();
-                    String soDT = parts[3].trim();                    
-                    String chuyenNganh = parts[4].trim();
-                    String phanMemChinh = parts[5].trim();
-                    int soNamKN = Integer.parseInt(parts[6].trim());
-                    double luongCoBan = Double.parseDouble(parts[7].trim());
+                if (parts.length == 11) {
+                    String loai = parts[0].trim();
+                    String maTKV = parts[1].trim();
+                    String hoTen = parts[2].trim();
+                    String ngaySinh = parts[3].trim();
+                    String soDT = parts[4].trim();
+                    String chuyenNganh = parts[5].trim();
+                    String phanMemChinh = parts[6].trim();
+                    int soNamKN = Integer.parseInt(parts[7].trim());
+                    double luongCoBan = Double.parseDouble(parts[8].trim());
 
-                    ThietKeVien tkv = new ThietKeVien(maTKV, hoTen, ngaySinh, soDT, chuyenNganh, phanMemChinh, soNamKN, luongCoBan);
-                    danhSachTKV.add(tkv);
+                    if ("DOHOA".equalsIgnoreCase(loai)) {
+                        int soAnPham = Integer.parseInt(parts[9].trim());
+                        double thuongMoiAP = Double.parseDouble(parts[10].trim());
+                        danhSachTKV.add(new ThietKeVienDoHoa(maTKV, hoTen, ngaySinh, soDT, chuyenNganh,
+                                phanMemChinh, soNamKN, luongCoBan, soAnPham, thuongMoiAP));
+                    } else if ("UIUX".equalsIgnoreCase(loai)) {
+                        int soDuAn = Integer.parseInt(parts[9].trim());
+                        double phuCapUX = Double.parseDouble(parts[10].trim());
+                        danhSachTKV.add(new ThietKeVienUIUX(maTKV, hoTen, ngaySinh, soDT, chuyenNganh,
+                                phanMemChinh, soNamKN, luongCoBan, soDuAn, phuCapUX));
+                    }
+                } else if (parts.length == 8) {
+                    danhSachTKV.add(new ThietKeVien(parts[0].trim(), parts[1].trim(), parts[2].trim(),
+                            parts[3].trim(), parts[4].trim(), parts[5].trim(),
+                            Integer.parseInt(parts[6].trim()), Double.parseDouble(parts[7].trim())));
                 }
             }
-            System.out.println("Doc du lieu tu file thanh cong!");
-        } catch (IOException e) {
+            System.out.println("Doc du lieu tu file thanh cong! (" + danhSachTKV.size() + " ban ghi)!");
+        } catch (IOException | NumberFormatException e) {
             System.err.println("Loi: " + e.getMessage());
-        } catch (NumberFormatException e) {
-            System.err.println("Loi: " + e.getMessage());
-        }      
+        }
     }
+
     public boolean xuatFileCSV(String tenFile, ArrayList<ThietKeVien> danhSach) {
         try (BufferedWriter bw = new BufferedWriter(
                 new OutputStreamWriter(new FileOutputStream(tenFile), StandardCharsets.UTF_8))) {

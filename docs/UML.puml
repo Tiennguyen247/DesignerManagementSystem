@@ -1,0 +1,89 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+package model {
+    class ThietKeVien {
+        # maTKV: String
+        # hoTen: String
+        # ngaySinh: String
+        # soDT: String
+        # chuyenNganh: String
+        # phanMemChinh: String
+        # soNamKN: int
+        # luongCoBan: double
+        + ThietKeVien()
+        + ThietKeVien(maTKV: String, hoTen: String, ngaySinh: String, soDT: String, chuyenNganh: String, phanMemChinh: String, soNamKN: int, luongCoBan: double)
+        + getMaTKV(): String
+        + setMaTKV(maTKV: String): void
+        + getHoTen(): String
+        + setHoTen(hoTen: String): void
+        + getLuongCoBan(): double
+        + setLuongCoBan(luongCoBan: double): void
+        + toString(): String
+        + getLoaiTKV(): String
+        + tinhThuNhap(): double
+        + hienThiThongTin(): void
+    }
+
+    class ThietKeVienDoHoa {
+        - soAnPham: int
+        - thuongMoiAnPham: double
+        + ThietKeVienDoHoa()
+        + ThietKeVienDoHoa(maTKV: String, hoTen: String, ngaySinh: String, soDT: String, chuyenNganh: String, phanMemChinh: String, soNamKN: int, luongCoBan: double, soAnPham: int, thuongMoiAnPham: double)
+        + getSoAnPham(): int
+        + setSoAnPham(soAnPham: int): void
+        + getThuongMoiAnPham(): double
+        + setThuongMoiAnPham(thuongMoiAnPham: double): void
+        + getLoaiTKV(): String
+        + tinhThuNhap(): double
+        + hienThiThongTin(): void
+    }
+
+    class ThietKeVienUIUX {
+        - soDuAnAppWeb: int
+        - phuCapNghienCuuUX: double
+        + ThietKeVienUIUX()
+        + ThietKeVienUIUX(maTKV: String, hoTen: String, ngaySinh: String, soDT: String, chuyenNganh: String, phanMemChinh: String, soNamKN: int, luongCoBan: double, soDuAnAppWeb: int, phuCapNghienCuuUX: double)
+        + getSoDuAnAppWeb(): int
+        + setSoDuAnAppWeb(soDuAnAppWeb: int): void
+        + getPhuCapNghienCuuUX(): double
+        + setPhuCapNghienCuuUX(phuCapNghienCuuUX: double): void
+        + getLoaiTKV(): String
+        + tinhThuNhap(): double
+        + hienThiThongTin(): void
+    }
+}
+
+package service {
+    class QuanLyThietKeVien {
+        - danhSachTKV: ArrayList<ThietKeVien>
+        + QuanLyThietKeVien()
+        + themTKV(tkv: ThietKeVien): boolean
+        + suaTKV(maTKV: String, tkvMoi: ThietKeVien): boolean
+        + xoaTKV(maTKV: String): boolean
+        + timKiemTheoMa(maTKV: String): ThietKeVien
+        + timKiemTheoTen(tuKhoa: String): ArrayList<ThietKeVien>
+        + sapXepTheoLuongGiamDan(): void
+        + getDanhSachTKV(): ArrayList<ThietKeVien>
+        + ghiFile(tenFile: String): void
+        + docFile(tenFile: String): void
+    }
+}
+
+package ui {
+    class Main {
+        - {static} qlTKV: QuanLyThietKeVien
+        - {static} scanner: Scanner
+        + {static} main(args: String[]): void
+        - {static} hienThiMenu(): void
+        - {static} nhapThongTinTKV(loai: int): ThietKeVien
+    }
+}
+
+ThietKeVien <|-- ThietKeVienDoHoa : extends
+ThietKeVien <|-- ThietKeVienUIUX : extends
+QuanLyThietKeVien "1" --> "n" ThietKeVien : quản lý
+Main --> QuanLyThietKeVien : sử dụng
+Main ..> ThietKeVien
+@enduml
