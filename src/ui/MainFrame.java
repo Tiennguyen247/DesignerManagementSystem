@@ -1,6 +1,10 @@
 package ui;
 
 import service.QuanLyThietKeVien;
+import util.Formatter;
+import util.ValidationResult;
+import util.Validator;
+
 import java.io.File;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -205,62 +209,36 @@ public class MainFrame extends JFrame {
         String soDT = txtSoDT.getText().trim();
         String chuyenNganh = txtChuyenNganh.getText().trim();
         String phanMemChinh = txtPhanMemChinh.getText().trim();
-        int soNamKN;
-        double luongCoBan;
 
-        if (maTKV.isEmpty() || hoTen.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Vui long nhap Ma TKV va Ho ten!");
+        ValidationResult basicRes = Validator.validateThongTinCoBan(maTKV, hoTen, ngaySinh, soDT, chuyenNganh,
+                phanMemChinh);
+        if (!basicRes.isValid()) {
+            JOptionPane.showMessageDialog(this, basicRes.getMessage());
             return null;
         }
 
-        String allText = maTKV + hoTen + ngaySinh + soDT + chuyenNganh + phanMemChinh;
-        if (allText.contains(";")) {
-            JOptionPane.showMessageDialog(this, "Du lieu khong duoc chua ky tu dau cham phay (;)!");
+        String soNamKNStr = txtSoNamKN.getText().trim();
+        String luongCoBanStr = txtLuongCoBan.getText().trim();
+        String chiSo1Str = txtChiSo1.getText().trim();
+        String chiSo2Str = txtChiSo2.getText().trim();
+
+        ValidationResult numRes = Validator.validateChiSoVaLuong(soNamKNStr, luongCoBanStr, chiSo1Str, chiSo2Str);
+        if (!numRes.isValid()) {
+            JOptionPane.showMessageDialog(this, numRes.getMessage());
             return null;
         }
 
-        if (!ngaySinh.isEmpty() && !ngaySinh.matches("^\\d{2}/\\d{2}/\\d{4}$")) {
-            JOptionPane.showMessageDialog(this, "Ngay sinh phai dung dinh dang dd/MM/yyyy (VD: 24/07/2006)!");
-            return null;
-        }
+        int soNamKN = Integer.parseInt(soNamKNStr);
+        double luongCoBan = Double.parseDouble(luongCoBanStr);
+        int chiSo1 = Integer.parseInt(chiSo1Str);
+        double chiSo2 = Double.parseDouble(chiSo2Str);
 
-        if (!soDT.isEmpty() && !soDT.matches("^0\\d{9}$")) {
-            JOptionPane.showMessageDialog(this, "So dien thoai phai gom 10 chu so va bat dau bang so 0!");
-            return null;
-        }
-        try {
-            soNamKN = Integer.parseInt(txtSoNamKN.getText().trim());
-
-            if (soNamKN < 0) {
-                JOptionPane.showMessageDialog(this, "Loi: So nam kinh nghiem phai lon hon hoac bang 0!");
-                return null;
-            }
-
-            luongCoBan = Double.parseDouble(txtLuongCoBan.getText().trim());
-
-            if (luongCoBan <= 0) {
-                JOptionPane.showMessageDialog(this, "Loi: Luong co ban phai lon hon 0!");
-                return null;
-            }
-
-            int chiSo1 = Integer.parseInt(txtChiSo1.getText().trim());
-            double chiSo2 = Double.parseDouble(txtChiSo2.getText().trim());
-            if (chiSo1 < 0 || chiSo2 < 0) {
-                JOptionPane.showMessageDialog(this, "Cac chi so rieng phai >= 0!");
-                return null;
-            }
-
-            if (cboLoaiTKV.getSelectedIndex() == 0) {
-                return new ThietKeVienDoHoa(maTKV, hoTen, ngaySinh, soDT, chuyenNganh,
-                        phanMemChinh, soNamKN, luongCoBan, chiSo1, chiSo2);
-            } else {
-                return new ThietKeVienUIUX(maTKV, hoTen, ngaySinh, soDT, chuyenNganh,
-                        phanMemChinh, soNamKN, luongCoBan, chiSo1, chiSo2);
-            }
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this,
-                    "Vui long nhap dung dinh dang so cho kinh nghiem, luong va chi so rieng!");
-            return null;
+        if (cboLoaiTKV.getSelectedIndex() == 0) {
+            return new ThietKeVienDoHoa(maTKV, hoTen, ngaySinh, soDT, chuyenNganh,
+                    phanMemChinh, soNamKN, luongCoBan, chiSo1, chiSo2);
+        } else {
+            return new ThietKeVienUIUX(maTKV, hoTen, ngaySinh, soDT, chuyenNganh,
+                    phanMemChinh, soNamKN, luongCoBan, chiSo1, chiSo2);
         }
     }
 
@@ -288,12 +266,12 @@ public class MainFrame extends JFrame {
                             cboLoaiTKV.setSelectedIndex(0);
                             ThietKeVienDoHoa dh = (ThietKeVienDoHoa) tkv;
                             txtChiSo1.setText(String.valueOf(dh.getSoAnPham()));
-                            txtChiSo2.setText(String.format("%.0f", dh.getThuongMoiAnPham()));
+                            txtChiSo2.setText(Formatter.formatTien(dh.getThuongMoiAnPham()));
                         } else if (tkv instanceof ThietKeVienUIUX) {
                             cboLoaiTKV.setSelectedIndex(1);
                             ThietKeVienUIUX ux = (ThietKeVienUIUX) tkv;
                             txtChiSo1.setText(String.valueOf(ux.getSoDuAnAppWeb()));
-                            txtChiSo2.setText(String.format("%.0f", ux.getPhuCapNghienCuuUX()));
+                            txtChiSo2.setText(Formatter.formatTien(ux.getPhuCapNghienCuuUX()));
                         }
 
                         txtMaTKV.setEditable(false);
@@ -411,19 +389,6 @@ public class MainFrame extends JFrame {
         double tongQuyLuong = 0;
         for (ThietKeVien tkv : danhSachTKV) {
             double thucLinh = tkv.tinhThuNhap();
-
-            String chiSo1Str = "-";
-            String chiSo2Str = "-";
-            if (tkv instanceof ThietKeVienDoHoa) {
-                ThietKeVienDoHoa dh = (ThietKeVienDoHoa) tkv;
-                chiSo1Str = dh.getSoAnPham() + " an pham";
-                chiSo2Str = String.format("%.0f", dh.getThuongMoiAnPham());
-            } else if (tkv instanceof ThietKeVienUIUX) {
-                ThietKeVienUIUX ux = (ThietKeVienUIUX) tkv;
-                chiSo1Str = ux.getSoDuAnAppWeb() + " du an";
-                chiSo2Str = String.format("%.0f", ux.getPhuCapNghienCuuUX());
-            }
-
             tongQuyLuong += thucLinh;
             Object[] rowData = {
                     tkv.getMaTKV(),
@@ -433,16 +398,15 @@ public class MainFrame extends JFrame {
                     tkv.getChuyenNganh(),
                     tkv.getPhanMemChinh(),
                     tkv.getSoNamKN(),
-                    String.format("%.0f", tkv.getLuongCoBan()),
-                    chiSo1Str,
-                    chiSo2Str,
-                    String.format("%.0f", thucLinh)
+                    Formatter.formatTien(tkv.getLuongCoBan()),
+                    Formatter.formatChiSo1(tkv),
+                    Formatter.formatChiSo2(tkv),
+                    Formatter.formatTien(thucLinh)
             };
             tableModel.addRow(rowData);
         }
         if (lblSummary != null) {
-            lblSummary.setText(String.format("Tong so TKV: %d  |  Tong quy luong thuc linh: %,.0f VND",
-                    danhSachTKV.size(), tongQuyLuong));
+            lblSummary.setText(Formatter.formatSummary(danhSachTKV.size(), tongQuyLuong));
         }
         txtMaTKV.setEditable(true);
     }

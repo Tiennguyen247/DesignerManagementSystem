@@ -1,51 +1,36 @@
-# QuanLyTKV - Windows Desktop Designer Management Application
+# QuanLyTKV — Ứng dụng Quản lý Thiết kế viên (Java SE & Swing)
 
-Ứng dụng Desktop viết bằng **Java SE & Java Swing**, hỗ trợ quản lý hồ sơ Thiết kế viên, tự động tính toán quỹ lương thực lĩnh, lưu trữ dữ liệu an toàn và xuất báo cáo Excel (`.csv`).
+Ứng dụng Desktop quản lý hồ sơ và thu nhập thiết kế viên (**Thiết kế viên Đồ họa** và **Thiết kế viên UI/UX**) được xây dựng bằng **Java SE thuần** (không sử dụng thư viện ngoài), áp dụng kiến trúc phân tầng rõ ràng, hỗ trợ thao tác CRUD, tìm kiếm, sắp xếp theo thu nhập giảm dần, lưu trữ file `.txt` (phân cách bằng `;`), xuất báo cáo Excel-compatible `.csv` (UTF-8 BOM) và đóng gói file `.jar` thực thi độc lập trên Windows.
 
-![Giao diện ứng dụng QuanLyTKV](docs/demo-ui.png)
+---
 
-## Tính năng nổi bật
+## Tính năng chính
 
-- **Giao diện chuẩn Windows Desktop:** Tích hợp `Windows Look & Feel`, biểu tượng ứng dụng tùy chỉnh vẽ bằng `Graphics2D`, khóa chỉnh sửa trực tiếp trên bảng `JTable` để bảo toàn dữ liệu.
-- **Quản lý hồ sơ (CRUD) & Ràng buộc dữ liệu:** Thêm, sửa, xóa thiết kế viên với bộ kiểm tra Regex (định dạng ngày sinh `dd/MM/yyyy`, số điện thoại 10 chữ số, chặn ký tự phân tách `;`).
-- **Thống kê thời gian thực (Real-time Summary):** Tự động tính tổng nhân sự và tổng quỹ lương thực lĩnh ngay trên thanh trạng thái theo kết quả hiển thị.
-- **Tìm kiếm nhanh & Sắp xếp:** Lọc theo tên không phân biệt hoa/thường (hỗ trợ phím tắt `Enter`) và sắp xếp theo lương cơ bản giảm dần.
-- **Tự động lưu (Auto-Save) & Xuất Excel (.csv):** Tự động đồng bộ dữ liệu xuống tệp UTF-8 sau mỗi thao tác thay đổi; hỗ trợ xuất báo cáo `.csv` chuẩn **UTF-8 BOM** tương thích trực tiếp với Microsoft Excel / WPS Office.
+- **Quản lý 2 nhóm thiết kế viên (Đa hình & Kế thừa):**
+  - **Thiết kế viên Đồ họa (`ThietKeVienDoHoa`):** tính thu nhập theo công thức `luongCoBan + soAnPham * thuongMoiAnPham`.
+  - **Thiết kế viên UI/UX (`ThietKeVienUIUX`):** tính thu nhập theo công thức `luongCoBan + soDuAnAppWeb * 1_500_000 + phuCapNghienCuuUX`.
+  - **Lớp cơ sở (`ThietKeVien`):** đóng gói thuộc tính chung và phương thức `tinhThuNhap()` mặc định (`luongCoBan + soNamKN * 500_000`).
+- **Thao tác CRUD đầy đủ:** Thêm mới (chống trùng mã), cập nhật theo mã TKV, xóa (có xác nhận), làm mới form/bảng.
+- **Tìm kiếm & Sắp xếp:** Tìm kiếm theo tên (không phân biệt chữ hoa/thường), sắp xếp danh sách theo thu nhập thực lĩnh giảm dần.
+- **Lưu trữ & Xuất dữ liệu:** Tự động đọc/ghi dữ liệu từ file `thietkevien.txt` (mã hóa UTF-8, phân cách bằng dấu `;`), xuất danh sách hiện tại ra file `.csv` kèm BOM để mở tiếng Việt chuẩn trên Microsoft Excel.
+- **Tách lớp tiện ích & Kiểm thử tự động:** Tách riêng `Validator`, `ValidationResult`, `Formatter` khỏi giao diện `MainFrame`, kèm bộ kiểm thử tự động `QuanLyTKVTestRunner` chạy trực tiếp bằng Java SE thuần.
 
-## Kiến trúc dự án (3-Layer Architecture)
+---
 
-````text
-QuanLyTKV/
-├── src/
-│   ├── model/ThietKeVien.java           # Thực thể dữ liệu & logic tính thu nhập thực lĩnh
-│   ├── service/QuanLyThietKeVien.java   # Xử lý nghiệp vụ CRUD, tìm kiếm, sắp xếp, File I/O & CSV Export
-│   └── ui/
-│       ├── MainFrame.java               # Giao diện đồ họa chính (Java Swing)
-│       └── Main.java                    # Giao diện dòng lệnh (Console) dự phòng
-├── docs/demo-ui.png                     # Ảnh minh họa giao diện ứng dụng
-├── manifest.txt                         # Cấu hình đóng gói tệp thực thi JAR
-└── README.md
+## Kiến trúc & Sơ đồ lớp (Mermaid)
 
-Hướng dẫn chạy & đóng gói ứng dụng
-Tải bản chạy trực tiếp (Windows): Vào mục Releases, tải tệp QuanLyTKV.jar và nhấp đúp chuột để chạy (yêu cầu máy đã cài Java Runtime / JDK).
+Dự án tổ chức theo hướng phân tầng:
 
-Biên dịch từ mã nguồn:
-
-Bash
-javac -d bin src/model/*.java src/service/*.java src/ui/*.java
-java -cp bin ui.MainFrame
-Đóng gói tệp .jar độc lập:
-
-Bash
-jar cfm QuanLyTKV.jar manifest.txt -C bin .
-java -jar QuanLyTKV.jar
-Tác giả
-Nguyễn Mạnh Tiến – Sinh viên Công nghệ Thông tin, Đại học Thủy Lợi
-
-GitHub: Tiennguyen247
+- `model`: Các thực thể dữ liệu và quy tắc tính thu nhập.
+- `service`: Xử lý nghiệp vụ CRUD, tìm kiếm, sắp xếp, đọc/ghi file `.txt` và xuất `.csv`.
+- `util`: Kiểm tra dữ liệu đầu vào (`Validator`, `ValidationResult`) và định dạng hiển thị (`Formatter`).
+- `ui`: Giao diện đồ họa Java Swing (`MainFrame`) và giao diện dòng lệnh (`Main`).
+- `test`: Bộ kiểm thử tự động thuần Java SE (`QuanLyTKVTestRunner`).
 
 ```mermaid
 classDiagram
+    direction TB
+
     class ThietKeVien {
         #String maTKV
         #String hoTen
@@ -55,73 +40,75 @@ classDiagram
         #String phanMemChinh
         #int soNamKN
         #double luongCoBan
-        +ThietKeVien()
-        +ThietKeVien(maTKV, hoTen, ngaySinh, soDT, chuyenNganh, phanMemChinh, soNamKN, luongCoBan)
-        +getMaTKV() String
-        +setMaTKV(String maTKV) void
-        +getHoTen() String
-        +setHoTen(String hoTen) void
-        +getLuongCoBan() double
-        +setLuongCoBan(double luongCoBan) void
-        +toString() String
         +getLoaiTKV() String
         +tinhThuNhap() double
+        +toFileString() String
         +hienThiThongTin() void
     }
 
     class ThietKeVienDoHoa {
         -int soAnPham
         -double thuongMoiAnPham
-        +ThietKeVienDoHoa()
-        +ThietKeVienDoHoa(maTKV, hoTen, ngaySinh, soDT, chuyenNganh, phanMemChinh, soNamKN, luongCoBan, soAnPham, thuongMoiAnPham)
-        +getSoAnPham() int
-        +setSoAnPham(int soAnPham) void
-        +getThuongMoiAnPham() double
-        +setThuongMoiAnPham(double thuongMoiAnPham) void
         +getLoaiTKV() String
         +tinhThuNhap() double
-        +hienThiThongTin() void
+        +toFileString() String
     }
 
     class ThietKeVienUIUX {
         -int soDuAnAppWeb
         -double phuCapNghienCuuUX
-        +ThietKeVienUIUX()
-        +ThietKeVienUIUX(maTKV, hoTen, ngaySinh, soDT, chuyenNganh, phanMemChinh, soNamKN, luongCoBan, soDuAnAppWeb, phuCapNghienCuuUX)
-        +getSoDuAnAppWeb() int
-        +setSoDuAnAppWeb(int soDuAnAppWeb) void
-        +getPhuCapNghienCuuUX() double
-        +setPhuCapNghienCuuUX(double phuCapNghienCuuUX) void
         +getLoaiTKV() String
         +tinhThuNhap() double
-        +hienThiThongTin() void
+        +toFileString() String
     }
 
     class QuanLyThietKeVien {
         -ArrayList~ThietKeVien~ danhSachTKV
-        +QuanLyThietKeVien()
-        +themTKV(ThietKeVien tkv) boolean
-        +suaTKV(String maTKV, ThietKeVien tkvMoi) boolean
-        +xoaTKV(String maTKV) boolean
         +timKiemTheoMa(String maTKV) ThietKeVien
         +timKiemTheoTen(String tuKhoa) ArrayList~ThietKeVien~
+        +themTKV(ThietKeVien tkv) boolean
+        +suaTKV(String maTKV, ThietKeVien tkv) boolean
+        +xoaTKV(String maTKV) boolean
         +sapXepTheoLuongGiamDan() void
-        +getDanhSachTKV() ArrayList~ThietKeVien~
         +ghiFile(String tenFile) void
         +docFile(String tenFile) void
+        +xuatFileCSV(String tenFile, ArrayList~ThietKeVien~ danhSach) boolean
+    }
+
+    class Validator {
+        +validateThongTinCoBan(...) ValidationResult
+        +validateChiSoVaLuong(...) ValidationResult
+    }
+
+    class ValidationResult {
+        -boolean valid
+        -String message
+        +isValid() boolean
+        +getMessage() String
+    }
+
+    class Formatter {
+        +formatTien(double value) String
+        +formatChiSo1(ThietKeVien tkv) String
+        +formatChiSo2(ThietKeVien tkv) String
+        +formatSummary(int count, double tongQuyLuong) String
+    }
+
+    class MainFrame {
+        -QuanLyThietKeVien quanLyTKV
+        +main(String[] args) void
     }
 
     class Main {
-        -QuanLyThietKeVien qlTKV
-        -Scanner scanner
-        +main(String[] args)$ void
-        -hienThiMenu()$ void
-        -nhapThongTinTKV(int loai)$ ThietKeVien
+        +main(String[] args) void
     }
 
-    ThietKeVien <|-- ThietKeVienDoHoa : extends
-    ThietKeVien <|-- ThietKeVienUIUX : extends
-    QuanLyThietKeVien "1" --> "0..*" ThietKeVien : quản lý
+    ThietKeVien <|-- ThietKeVienDoHoa
+    ThietKeVien <|-- ThietKeVienUIUX
+    QuanLyThietKeVien o-- ThietKeVien : quản lý
+    Validator ..> ValidationResult : trả về
+    MainFrame --> QuanLyThietKeVien : sử dụng
+    MainFrame --> Validator : kiểm tra form
+    MainFrame --> Formatter : định dạng hiển thị
     Main --> QuanLyThietKeVien : sử dụng
-    Main ..> ThietKeVien : phụ thuộc
-````
+```
