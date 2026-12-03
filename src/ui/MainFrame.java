@@ -388,8 +388,15 @@ public class MainFrame extends JFrame {
         tableModel.setRowCount(0);
         double tongQuyLuong = 0;
         for (ThietKeVien tkv : danhSachTKV) {
-            double thucLinh = tkv.tinhThuNhap();
-            tongQuyLuong += thucLinh;
+            double thucLinh = 0;
+            try {
+                thucLinh = tkv.tinhThuNhap();
+                tongQuyLuong += thucLinh;
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(this, "Loi tinh thu nhap: " + e.getMessage());
+            } finally {
+
+            }
             Object[] rowData = {
                     tkv.getMaTKV(),
                     tkv.getHoTen(),

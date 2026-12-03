@@ -3,6 +3,8 @@ package ui;
 import java.util.ArrayList;
 import java.util.Scanner;
 import model.ThietKeVien;
+import model.ThietKeVienDoHoa;
+import model.ThietKeVienUIUX;
 import service.QuanLyThietKeVien;
 
 public class Main {
@@ -53,7 +55,47 @@ public class Main {
                 System.out.println("Loi: Vui long nhap lai!");
             }
         }
-        return new ThietKeVien(maTKV, hoTen, ngaySinh, soDT, chuyenNganh, phanMemChinh, soNamKN, mucLuong);
+        if (loai == 1) {
+            int soAnPham = 0;
+            double thuongMoiAP = 0;
+            while (true) {
+                try {
+                    System.out.print("Nhap so an pham: ");
+                    soAnPham = Integer.parseInt(scanner.nextLine());
+                    System.out.print("Nhap thuong moi an pham: ");
+                    thuongMoiAP = Double.parseDouble(scanner.nextLine());
+                    if (soAnPham < 0 || thuongMoiAP < 0) {
+                        System.out.println("Loi: Cac chi so phai >= 0!");
+                        continue;
+                    }
+                    break;
+                } catch (NumberFormatException e) {
+                    System.out.println("Loi: Vui long nhap so hop le!");
+                }
+            }
+            return new ThietKeVienDoHoa(maTKV, hoTen, ngaySinh, soDT, chuyenNganh,
+                    phanMemChinh, soNamKN, mucLuong, soAnPham, thuongMoiAP);
+        } else {
+            int soDuAn = 0;
+            double phuCapUX = 0;
+            while (true) {
+                try {
+                    System.out.print("Nhap so du an App/Web: ");
+                    soDuAn = Integer.parseInt(scanner.nextLine());
+                    System.out.print("Nhap phu cap nghien cuu UX: ");
+                    phuCapUX = Double.parseDouble(scanner.nextLine());
+                    if (soDuAn < 0 || phuCapUX < 0) {
+                        System.out.println("Loi: Cac chi so phai >= 0!");
+                        continue;
+                    }
+                    break;
+                } catch (NumberFormatException e) {
+                    System.out.println("Loi: Vui long nhap so hop le!");
+                }
+            }
+            return new ThietKeVienUIUX(maTKV, hoTen, ngaySinh, soDT, chuyenNganh,
+                    phanMemChinh, soNamKN, mucLuong, soDuAn, phuCapUX);
+        }
     }
 
     private static void hienThiMenu() {

@@ -19,7 +19,7 @@ public class QuanLyTKVTestRunner {
     private static int passed = 0;
     private static int failed = 0;
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         testTinhThuNhapVaDaHinh();
         testCrudTimKiemSapXep();
         testValidatorVaFormatter();
@@ -52,7 +52,7 @@ public class QuanLyTKVTestRunner {
         assertTrue(testName + " (expected=" + expected + ", actual=" + actual + ")", eq);
     }
 
-    private static void testTinhThuNhapVaDaHinh() {
+    private static void testTinhThuNhapVaDaHinh() throws Exception {
         ThietKeVienDoHoa dh = new ThietKeVienDoHoa(
                 "DH01", "Nguyen Van A", "24/07/2006", "0912345678",
                 "2D Art", "Photoshop", 2, 10000000, 3, 500000);
@@ -67,9 +67,9 @@ public class QuanLyTKVTestRunner {
         assertEqualsDouble("Tinh thu nhap ThietKeVienUIUX", 17000000.0, ux.tinhThuNhap(), 0.01);
         assertEqualsString("Loai ThietKeVienUIUX", "UI/UX", ux.getLoaiTKV());
 
-        ThietKeVien base = new ThietKeVien(
+        ThietKeVien base = new ThietKeVienDoHoa(
                 "GV01", "Le Van C", "01/01/2004", "0901122334",
-                "General", "Illustrator", 2, 8000000);
+                "General", "Illustrator", 2, 8000000, 0, 0.0);
         // 8,000,000 + (2 * 500,000) = 9,000,000
         assertEqualsDouble("Tinh thu nhap ThietKeVien chung", 9000000.0, base.tinhThuNhap(), 0.01);
     }

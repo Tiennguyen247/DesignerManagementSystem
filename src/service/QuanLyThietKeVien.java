@@ -75,7 +75,13 @@ public class QuanLyThietKeVien {
     }
 
     public void sapXepTheoLuongGiamDan() {
-        danhSachTKV.sort((a, b) -> Double.compare(b.tinhThuNhap(), a.tinhThuNhap()));
+        danhSachTKV.sort((a, b) -> {
+            try {
+                return Double.compare(b.tinhThuNhap(), a.tinhThuNhap());
+            } catch (Exception e) {
+                return 0;
+            }
+        });
     }
 
     public ArrayList<ThietKeVien> getDanhSachTKV() {
@@ -138,9 +144,10 @@ public class QuanLyThietKeVien {
                                 phanMemChinh, soNamKN, luongCoBan, soDuAn, phuCapUX));
                     }
                 } else if (parts.length == 8) {
-                    danhSachTKV.add(new ThietKeVien(parts[0].trim(), parts[1].trim(), parts[2].trim(),
+                    danhSachTKV.add(new ThietKeVienDoHoa(
+                            parts[0].trim(), parts[1].trim(), parts[2].trim(),
                             parts[3].trim(), parts[4].trim(), parts[5].trim(),
-                            Integer.parseInt(parts[6].trim()), Double.parseDouble(parts[7].trim())));
+                            Integer.parseInt(parts[6].trim()), Double.parseDouble(parts[7].trim()), 0, 0.0));
                 }
             }
             System.out.println("Doc du lieu tu file thanh cong! (" + danhSachTKV.size() + " ban ghi)!");
@@ -157,6 +164,12 @@ public class QuanLyThietKeVien {
             bw.newLine();
 
             for (ThietKeVien tkv : danhSach) {
+                double thucLinh = 0;
+                try {
+                    thucLinh = tkv.tinhThuNhap();
+                } catch (Exception e) {
+                    thucLinh = 0;
+                }
                 String line = String.format("\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",%d,%.0f,%.0f",
                         tkv.getMaTKV(),
                         tkv.getHoTen(),
@@ -166,7 +179,7 @@ public class QuanLyThietKeVien {
                         tkv.getPhanMemChinh(),
                         tkv.getSoNamKN(),
                         tkv.getLuongCoBan(),
-                        tkv.tinhThuNhap());
+                        thucLinh);
                 bw.write(line);
                 bw.newLine();
             }

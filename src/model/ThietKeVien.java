@@ -1,6 +1,6 @@
 package model;
 
-public class ThietKeVien {
+public abstract class ThietKeVien implements IAction {
     protected String maTKV;
     protected String hoTen;
     protected String ngaySinh;
@@ -93,9 +93,7 @@ public class ThietKeVien {
         return "Thiet ke vien chung";
     }
 
-    public double tinhThuNhap() {
-        return luongCoBan + (soNamKN * 500000);
-    }
+    public abstract double tinhThuNhap() throws Exception;
 
     public void hienThiThongTin() {
         System.out.printf("| %-8s | %-18s | %-10s | %-11s | %-14s | %-12s | %2d nam | %,12.0f |",
@@ -109,11 +107,17 @@ public class ThietKeVien {
 
     @Override
     public String toString() {
+        String thuNhapStr = "0";
+        try {
+            thuNhapStr = String.format("%.0f", tinhThuNhap());
+        } catch (Exception e) {
+            thuNhapStr = "Loi";
+        }
         return "ThietKeVien{" +
                 "'maTKV: " + maTKV + '\'' +
                 ", hoTen: " + hoTen + '\'' +
                 ", loai='" + getLoaiTKV() + '\'' +
-                ", thuNhap=" + String.format("%.0f", tinhThuNhap()) +
+                ", thuNhap=" + thuNhapStr +
                 '}';
     }
 }

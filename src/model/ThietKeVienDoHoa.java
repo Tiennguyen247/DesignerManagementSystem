@@ -37,14 +37,21 @@ public class ThietKeVienDoHoa extends ThietKeVien {
     }
 
     @Override
-    public double tinhThuNhap() {
+    public double tinhThuNhap() throws Exception {
+        if (luongCoBan < 0 || soAnPham < 0 || thuongMoiAnPham < 0) {
+            throw new IllegalArgumentException("Du lieu tinh thu nhap khong hop le!");
+        }
         return luongCoBan + (soAnPham * thuongMoiAnPham);
     }
 
     @Override
     public void hienThiThongTin() {
-        System.out.printf(" %-10s | So AP: %-4d | Thuong/AP: %,10.0f | Thuc linh: %,12.0f |\n",
-                getLoaiTKV(), soAnPham, thuongMoiAnPham, tinhThuNhap());
+        try {
+            System.out.printf(" %-10s | So DA: %-4d | Phu cap: %,9.0f | Thuc linh: %,12.0f |\n",
+                    getLoaiTKV(), soAnPham, thuongMoiAnPham, tinhThuNhap());
+        } catch (Exception e) {
+            System.out.println("Loi hien thi thu nhap: " + e.getMessage());
+        }
     }
 
     @Override

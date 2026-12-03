@@ -1,9 +1,15 @@
-@startuml
+@startuml QuanLyTKV_Class_Diagram
 skinparam classAttributeIconSize 0
 skinparam linetype ortho
 
 package model {
-    class ThietKeVien {
+    interface IAction {
+        + hienThiThongTin(): void
+        + tinhThuNhap(): double
+        + toFileString(): String
+    }
+
+    abstract class ThietKeVien {
         # maTKV: String
         # hoTen: String
         # ngaySinh: String
@@ -20,10 +26,11 @@ package model {
         + setHoTen(hoTen: String): void
         + getLuongCoBan(): double
         + setLuongCoBan(luongCoBan: double): void
-        + toString(): String
         + getLoaiTKV(): String
-        + tinhThuNhap(): double
+        + {abstract} tinhThuNhap(): double
         + hienThiThongTin(): void
+        + toFileString(): String
+        + toString(): String
     }
 
     class ThietKeVienDoHoa {
@@ -38,6 +45,7 @@ package model {
         + getLoaiTKV(): String
         + tinhThuNhap(): double
         + hienThiThongTin(): void
+        + toFileString(): String
     }
 
     class ThietKeVienUIUX {
@@ -52,6 +60,7 @@ package model {
         + getLoaiTKV(): String
         + tinhThuNhap(): double
         + hienThiThongTin(): void
+        + toFileString(): String
     }
 }
 
@@ -60,7 +69,7 @@ package service {
         - danhSachTKV: ArrayList<ThietKeVien>
         + QuanLyThietKeVien()
         + themTKV(tkv: ThietKeVien): boolean
-        + suaTKV(maTKV: String, tkvMoi: ThietKeVien): boolean
+        + suaTKV(maTKV: String, tkv: ThietKeVien): boolean
         + xoaTKV(maTKV: String): boolean
         + timKiemTheoMa(maTKV: String): ThietKeVien
         + timKiemTheoTen(tuKhoa: String): ArrayList<ThietKeVien>
@@ -68,6 +77,26 @@ package service {
         + getDanhSachTKV(): ArrayList<ThietKeVien>
         + ghiFile(tenFile: String): void
         + docFile(tenFile: String): void
+        + xuatFileCSV(tenFile: String, danhSach: ArrayList<ThietKeVien>): boolean
+    }
+}
+
+package util {
+    class ValidationResult {
+        - valid: boolean
+        - message: String
+    }
+
+    class Validator {
+        + {static} validateThongTinCoBan(...): ValidationResult
+        + {static} validateChiSoVaLuong(...): ValidationResult
+    }
+
+    class Formatter {
+        + {static} formatTien(value: double): String
+        + {static} formatChiSo1(tkv: ThietKeVien): String
+        + {static} formatChiSo2(tkv: ThietKeVien): String
+        + {static} formatSummary(count: int, tongQuyLuong: double): String
     }
 }
 
@@ -76,14 +105,24 @@ package ui {
         - {static} qlTKV: QuanLyThietKeVien
         - {static} scanner: Scanner
         + {static} main(args: String[]): void
-        - {static} hienThiMenu(): void
-        - {static} nhapThongTinTKV(loai: int): ThietKeVien
+    }
+
+    class MainFrame {
+        - quanLyTKV: QuanLyThietKeVien
+        - danhSachHienTai: ArrayList<ThietKeVien>
+        + MainFrame()
+        + {static} main(args: String[]): void
     }
 }
 
+ThietKeVien ..|> IAction : implements
 ThietKeVien <|-- ThietKeVienDoHoa : extends
 ThietKeVien <|-- ThietKeVienUIUX : extends
-QuanLyThietKeVien "1" --> "n" ThietKeVien : quản lý
+QuanLyThietKeVien "1" --> "0..*" ThietKeVien : quản lý
 Main --> QuanLyThietKeVien : sử dụng
 Main ..> ThietKeVien
+MainFrame --> QuanLyThietKeVien : sử dụng
+MainFrame ..> ThietKeVien
+MainFrame ..> Validator
+MainFrame ..> Formatter
 @enduml
