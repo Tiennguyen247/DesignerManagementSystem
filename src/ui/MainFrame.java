@@ -1,460 +1,449 @@
 package ui;
 
-import service.QuanLyThietKeVien;
+import java.awt.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.File;
+import java.util.ArrayList;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import model.BrandDesigner;
+import model.Designer;
+import model.UIUXDesigner;
+import service.DesignerManager;
 import util.Formatter;
 import util.ValidationResult;
 import util.Validator;
 
-import java.io.File;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.awt.GridLayout;
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.Graphics2D;
-import java.awt.Image;
-import java.awt.RenderingHints;
-import java.awt.image.BufferedImage;
-import javax.swing.JFileChooser;
-import javax.swing.filechooser.FileNameExtensionFilter;
-import javax.swing.UIManager;
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JFrame;
-import javax.swing.JTable;
-import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
-import javax.swing.table.DefaultTableModel;
-
-import model.ThietKeVien;
-import model.ThietKeVienDoHoa;
-import model.ThietKeVienUIUX;
-
-import java.util.ArrayList;
-
 public class MainFrame extends JFrame {
-    private QuanLyThietKeVien quanLyTKV = new QuanLyThietKeVien();
+    private static final String DATA_FILE = "designers.txt";
 
-    private ArrayList<ThietKeVien> danhSachHienTai = new ArrayList<>();
+    private DesignerManager designerManager;
+    private ArrayList<Designer> currentList;
 
-    private final String FILE_NAME = "thietkevien.txt";
-
-    private JComboBox<String> cboLoaiTKV;
-
-    private JTextField txtMaTKV, txtHoTen, txtNgaySinh, txtSoDT, txtChuyenNganh, txtPhanMemChinh, txtSoNamKN,
-            txtLuongCoBan, txtChiSo1, txtChiSo2, txtTimKiem;
-
-    private JLabel lblChiSo1, lblChiSo2, lblSummary;
-
-    private JButton btnThem, btnSua, btnXoa, btnLamMoi, btnSapXep, btnTimKiem, btnAbout, btnXuatCSV;
-
-    private JTable table;
-
+    private JTextField txtDesignerId, txtFullName, txtDateOfBirth, txtPhoneNumber,
+            txtSpecialization, txtPrimarySoftware, txtYearsExp, txtBaseSalary,
+            txtMetric1, txtMetric2, txtSearch;
+    private JLabel lblMetric1, lblMetric2, lblSummary;
+    private JComboBox<String> cboRole;
+    private JTable tblDesigners;
     private DefaultTableModel tableModel;
+    private JButton btnAdd, btnUpdate, btnDelete, btnSearch, btnShowAll,
+            btnSortIncome, btnSaveFile, btnLoadFile, btnExportCsv, btnClear, btnActionDemo;
 
     public MainFrame() {
-        setIconImage(createAppIcon());
-        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        designerManager = new DesignerManager();
+        currentList = designerManager.getDesignerList();
 
-        setTitle("Quan Ly Thiet Ke Vien");
-        setSize(1000, 600);
+        initComponents();
+        loadInitialData();
+    }
+
+    private void initComponents() {
+        setTitle("Designer Management System");
+        setSize(1260, 740);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
 
-        // BorderLayout.NORTH(Form nhập liệu)
-        JPanel pnlForm = new JPanel(new GridLayout(6, 4, 10, 10));
-        pnlForm.setBorder(BorderFactory.createTitledBorder("Thong tin thiet ke vien"));
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                designerManager.saveToFile(DATA_FILE);
+                dispose();
+                System.exit(0);
+            }
+        });
 
-        cboLoaiTKV = new JComboBox<>(new String[] { "Thiet ke vien Do hoa", "Thiet ke vien UI/UX" });
-        txtMaTKV = new JTextField();
-        txtHoTen = new JTextField();
-        txtNgaySinh = new JTextField();
-        txtSoDT = new JTextField();
-        txtChuyenNganh = new JTextField();
-        txtPhanMemChinh = new JTextField();
-        txtSoNamKN = new JTextField();
-        txtLuongCoBan = new JTextField();
-        txtChiSo1 = new JTextField();
-        txtChiSo2 = new JTextField();
-        txtTimKiem = new JTextField(15);
+        JPanel pnlForm = new JPanel(new GridLayout(6, 4, 10, 8));
+        pnlForm.setBorder(BorderFactory.createTitledBorder("Designer Information"));
 
-        lblChiSo1 = new JLabel("So An Pham:");
-        lblChiSo2 = new JLabel("Thuong Moi An Pham:");
+        txtDesignerId = new JTextField();
+        txtFullName = new JTextField();
+        txtDateOfBirth = new JTextField();
+        txtPhoneNumber = new JTextField();
+        txtSpecialization = new JTextField();
+        txtPrimarySoftware = new JTextField();
+        txtYearsExp = new JTextField();
+        txtBaseSalary = new JTextField();
+        cboRole = new JComboBox<>(new String[] { "Brand Designer", "UI/UX Designer" });
+        txtMetric1 = new JTextField();
+        txtMetric2 = new JTextField();
 
-        pnlForm.add(new JLabel("Loai TKV:"));
-        pnlForm.add(cboLoaiTKV);
-        pnlForm.add(new JLabel("Ma TKV:"));
-        pnlForm.add(txtMaTKV);
-        pnlForm.add(new JLabel("Ho Ten:"));
-        pnlForm.add(txtHoTen);
-        pnlForm.add(new JLabel("Ngay Sinh:"));
-        pnlForm.add(txtNgaySinh);
-        pnlForm.add(new JLabel("So DT:"));
-        pnlForm.add(txtSoDT);
-        pnlForm.add(new JLabel("Chuyen Nganh:"));
-        pnlForm.add(txtChuyenNganh);
-        pnlForm.add(new JLabel("Phan Mem Chinh:"));
-        pnlForm.add(txtPhanMemChinh);
-        pnlForm.add(new JLabel("So Nam KN:"));
-        pnlForm.add(txtSoNamKN);
-        pnlForm.add(new JLabel("Luong Co Ban:"));
-        pnlForm.add(txtLuongCoBan);
-        pnlForm.add(lblChiSo1);
-        pnlForm.add(txtChiSo1);
+        lblMetric1 = new JLabel("Publications Count:");
+        lblMetric2 = new JLabel("Bonus / Publication:");
 
-        pnlForm.add(lblChiSo2);
-        pnlForm.add(txtChiSo2);
+        pnlForm.add(new JLabel("Designer ID:"));
+        pnlForm.add(txtDesignerId);
+        pnlForm.add(new JLabel("Full Name:"));
+        pnlForm.add(txtFullName);
+
+        pnlForm.add(new JLabel("Date of Birth:"));
+        pnlForm.add(txtDateOfBirth);
+        pnlForm.add(new JLabel("Phone Number:"));
+        pnlForm.add(txtPhoneNumber);
+
+        pnlForm.add(new JLabel("Specialization:"));
+        pnlForm.add(txtSpecialization);
+        pnlForm.add(new JLabel("Primary Software:"));
+        pnlForm.add(txtPrimarySoftware);
+
+        pnlForm.add(new JLabel("Years of Experience:"));
+        pnlForm.add(txtYearsExp);
+        pnlForm.add(new JLabel("Base Salary:"));
+        pnlForm.add(txtBaseSalary);
+
+        pnlForm.add(new JLabel("Designer Role:"));
+        pnlForm.add(cboRole);
+        pnlForm.add(lblMetric1);
+        pnlForm.add(txtMetric1);
+
+        pnlForm.add(lblMetric2);
+        pnlForm.add(txtMetric2);
         pnlForm.add(new JLabel(""));
         pnlForm.add(new JLabel(""));
 
-        add(pnlForm, BorderLayout.NORTH);
+        JPanel pnlSearch = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
+        txtSearch = new JTextField(25);
+        btnSearch = new JButton("Search by Name");
+        btnShowAll = new JButton("Show All");
+        btnSortIncome = new JButton("Sort by Income");
+        btnActionDemo = new JButton("Draw & Tool");
 
-        // BorderLayout.CENTER(Thanh nút chức năng & Bảng dữ liệu)
-        JPanel pnlCenter = new JPanel(new BorderLayout(5, 5));
+        pnlSearch.add(new JLabel("Search Name:"));
+        pnlSearch.add(txtSearch);
+        pnlSearch.add(btnSearch);
+        pnlSearch.add(btnShowAll);
+        pnlSearch.add(btnSortIncome);
+        pnlSearch.add(btnActionDemo);
 
-        JPanel pnlButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
+        JPanel pnlTop = new JPanel(new BorderLayout(5, 5));
+        pnlTop.add(pnlForm, BorderLayout.CENTER);
+        pnlTop.add(pnlSearch, BorderLayout.SOUTH);
+        add(pnlTop, BorderLayout.NORTH);
 
-        btnThem = new JButton("Them");
-        btnSua = new JButton("Sua");
-        btnXoa = new JButton("Xoa");
-        btnLamMoi = new JButton("Lam Moi");
-        btnSapXep = new JButton("Sap Xep");
-        btnTimKiem = new JButton("Tim Kiem");
-        btnXuatCSV = new JButton("Xuat Excel");
-
-        pnlButtons.add(btnThem);
-        pnlButtons.add(btnSua);
-        pnlButtons.add(btnXoa);
-        pnlButtons.add(btnLamMoi);
-        pnlButtons.add(btnSapXep);
-        pnlButtons.add(new JLabel("Tim theo ten:"));
-        pnlButtons.add(txtTimKiem);
-        pnlButtons.add(btnTimKiem);
-        pnlButtons.add(btnXuatCSV);
-
-        pnlCenter.add(pnlButtons, BorderLayout.NORTH);
-
-        String[] columns = { "Ma TKV", "Ho ten", "Ngay sinh", "So DT", "Chuyen nganh", "Phan mem", "So nam KN",
-                "Luong CB", "Chi so rieng", "Thuong/Phu cap", "Thuc linh" };
+        String[] columns = {
+                "ID", "Full Name", "Date of Birth", "Phone", "Specialization",
+                "Primary Tool", "Exp (Yrs)", "Base Salary", "Role",
+                "Metric 1", "Metric 2", "Net Income"
+        };
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
-        table = new JTable(tableModel);
-        table.getTableHeader().setReorderingAllowed(false);
+        tblDesigners = new JTable(tableModel);
+        tblDesigners.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        add(new JScrollPane(tblDesigners), BorderLayout.CENTER);
 
-        JScrollPane scrollTable = new JScrollPane(table);
+        JPanel pnlBottom = new JPanel(new BorderLayout(5, 5));
 
-        pnlCenter.add(scrollTable, BorderLayout.CENTER);
+        JPanel pnlButtons = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 8));
+        btnAdd = new JButton("Add");
+        btnUpdate = new JButton("Update");
+        btnDelete = new JButton("Delete");
+        btnClear = new JButton("Clear");
+        btnSaveFile = new JButton("Save File");
+        btnLoadFile = new JButton("Load File");
+        btnExportCsv = new JButton("Export CSV");
 
-        add(pnlCenter, BorderLayout.CENTER);
+        pnlButtons.add(btnAdd);
+        pnlButtons.add(btnUpdate);
+        pnlButtons.add(btnDelete);
+        pnlButtons.add(btnClear);
+        pnlButtons.add(btnSaveFile);
+        pnlButtons.add(btnLoadFile);
+        pnlButtons.add(btnExportCsv);
 
-        JPanel pnlFooter = new JPanel(new GridLayout(2, 1, 0, 4));
-        pnlFooter.setBorder(BorderFactory.createEmptyBorder(4, 10, 6, 10));
+        lblSummary = new JLabel(Formatter.formatSummary(0, 0));
+        lblSummary.setBorder(BorderFactory.createEmptyBorder(0, 15, 8, 15));
+        lblSummary.setFont(lblSummary.getFont().deriveFont(Font.BOLD, 13f));
 
-        lblSummary = new JLabel("Tong so TKV: 0  |  Tong quy luong thuc linh: 0 VND");
-        lblSummary.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        lblSummary.setForeground(new Color(25, 118, 210));
+        pnlBottom.add(pnlButtons, BorderLayout.CENTER);
+        pnlBottom.add(lblSummary, BorderLayout.SOUTH);
+        add(pnlBottom, BorderLayout.SOUTH);
 
-        JPanel pnlAuthorRow = new JPanel(new BorderLayout());
-        JLabel lblAuthor = new JLabel("Developed by Nguyen Manh Tien | github.com/Tiennguyen247/QuanLyTKV");
-        lblAuthor.setForeground(new Color(90, 90, 90));
-        btnAbout = new JButton("About");
+        cboRole.addActionListener(e -> updateRoleLabels());
 
-        pnlAuthorRow.add(lblAuthor, BorderLayout.WEST);
-        pnlAuthorRow.add(btnAbout, BorderLayout.EAST);
-
-        pnlFooter.add(lblSummary);
-        pnlFooter.add(pnlAuthorRow);
-        add(pnlFooter, BorderLayout.SOUTH);
-
-        quanLyTKV.docFile(FILE_NAME);
-        loadTable(quanLyTKV.getDanhSachTKV());
-        initEvents();
-
-        addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosing(WindowEvent e) {
-                quanLyTKV.ghiFile(FILE_NAME);
-                System.exit(0);
+        tblDesigners.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                fillFormFromSelectedRow();
             }
         });
+
+        btnAdd.addActionListener(e -> handleAdd());
+        btnUpdate.addActionListener(e -> handleUpdate());
+        btnDelete.addActionListener(e -> handleDelete());
+        btnClear.addActionListener(e -> clearForm());
+        btnSearch.addActionListener(e -> handleSearch());
+        btnShowAll.addActionListener(e -> {
+            currentList = designerManager.getDesignerList();
+            refreshTable(currentList);
+        });
+        btnSortIncome.addActionListener(e -> {
+            designerManager.sortByIncomeDescending();
+            currentList = designerManager.getDesignerList();
+            refreshTable(currentList);
+        });
+        btnActionDemo.addActionListener(e -> handleActionDemo());
+        btnSaveFile.addActionListener(e -> {
+            designerManager.saveToFile(DATA_FILE);
+            JOptionPane.showMessageDialog(this, "Saved data to " + DATA_FILE);
+        });
+        btnLoadFile.addActionListener(e -> {
+            designerManager.loadFromFile(DATA_FILE);
+            currentList = designerManager.getDesignerList();
+            refreshTable(currentList);
+            JOptionPane.showMessageDialog(this, "Loaded data from " + DATA_FILE);
+        });
+        btnExportCsv.addActionListener(e -> handleExportCsv());
     }
 
-    private void capNhatNhanTheoLoai() {
-        if (cboLoaiTKV.getSelectedIndex() == 0) {
-            lblChiSo1.setText("So An Pham:");
-            lblChiSo2.setText("Thuong Moi An Pham:");
+    private void updateRoleLabels() {
+        boolean isBrand = "Brand Designer".equals(cboRole.getSelectedItem());
+        if (isBrand) {
+            lblMetric1.setText("Publications Count:");
+            lblMetric2.setText("Bonus / Publication:");
         } else {
-            lblChiSo1.setText("So Du An App/Web:");
-            lblChiSo2.setText("Phu Cap Nghien Cuu UX:");
+            lblMetric1.setText("App/Web Projects:");
+            lblMetric2.setText("UX Allowance:");
         }
     }
 
-    private ThietKeVien getFormTKV() {
-        String maTKV = txtMaTKV.getText().trim();
-        String hoTen = txtHoTen.getText().trim();
-        String ngaySinh = txtNgaySinh.getText().trim();
-        String soDT = txtSoDT.getText().trim();
-        String chuyenNganh = txtChuyenNganh.getText().trim();
-        String phanMemChinh = txtPhanMemChinh.getText().trim();
+    private void loadInitialData() {
+        File f = new File(DATA_FILE);
+        if (f.exists()) {
+            designerManager.loadFromFile(DATA_FILE);
+        }
+        currentList = designerManager.getDesignerList();
+        refreshTable(currentList);
+    }
 
-        ValidationResult basicRes = Validator.validateThongTinCoBan(maTKV, hoTen, ngaySinh, soDT, chuyenNganh,
-                phanMemChinh);
-        if (!basicRes.isValid()) {
-            JOptionPane.showMessageDialog(this, basicRes.getMessage());
+    private Designer buildDesignerFromForm() {
+        String id = txtDesignerId.getText().trim();
+        String name = txtFullName.getText().trim();
+        String dob = txtDateOfBirth.getText().trim();
+        String phone = txtPhoneNumber.getText().trim();
+        String spec = txtSpecialization.getText().trim();
+        String tool = txtPrimarySoftware.getText().trim();
+
+        ValidationResult basicResult = Validator.validateBasicInfo(id, name, dob, phone, spec, tool);
+        if (!basicResult.isValid()) {
+            JOptionPane.showMessageDialog(this, basicResult.getMessage(), "Validation Error",
+                    JOptionPane.WARNING_MESSAGE);
             return null;
         }
 
-        String soNamKNStr = txtSoNamKN.getText().trim();
-        String luongCoBanStr = txtLuongCoBan.getText().trim();
-        String chiSo1Str = txtChiSo1.getText().trim();
-        String chiSo2Str = txtChiSo2.getText().trim();
-
-        ValidationResult numRes = Validator.validateChiSoVaLuong(soNamKNStr, luongCoBanStr, chiSo1Str, chiSo2Str);
-        if (!numRes.isValid()) {
-            JOptionPane.showMessageDialog(this, numRes.getMessage());
+        boolean isBrand = "Brand Designer".equals(cboRole.getSelectedItem());
+        ValidationResult numResult = Validator.validateMetricsAndSalary(
+                txtYearsExp.getText(), txtBaseSalary.getText(),
+                txtMetric1.getText(), txtMetric2.getText(), isBrand);
+        if (!numResult.isValid()) {
+            JOptionPane.showMessageDialog(this, numResult.getMessage(), "Validation Error",
+                    JOptionPane.WARNING_MESSAGE);
             return null;
         }
 
-        int soNamKN = Integer.parseInt(soNamKNStr);
-        double luongCoBan = Double.parseDouble(luongCoBanStr);
-        int chiSo1 = Integer.parseInt(chiSo1Str);
-        double chiSo2 = Double.parseDouble(chiSo2Str);
+        int yearsExp = Integer.parseInt(txtYearsExp.getText().trim());
+        double baseSalary = Double.parseDouble(txtBaseSalary.getText().trim());
+        int metric1 = Integer.parseInt(txtMetric1.getText().trim());
+        double metric2 = Double.parseDouble(txtMetric2.getText().trim());
 
-        if (cboLoaiTKV.getSelectedIndex() == 0) {
-            return new ThietKeVienDoHoa(maTKV, hoTen, ngaySinh, soDT, chuyenNganh,
-                    phanMemChinh, soNamKN, luongCoBan, chiSo1, chiSo2);
+        if (isBrand) {
+            return new BrandDesigner(id, name, dob, phone, spec, tool, yearsExp, baseSalary, metric1, metric2);
         } else {
-            return new ThietKeVienUIUX(maTKV, hoTen, ngaySinh, soDT, chuyenNganh,
-                    phanMemChinh, soNamKN, luongCoBan, chiSo1, chiSo2);
+            return new UIUXDesigner(id, name, dob, phone, spec, tool, yearsExp, baseSalary, metric1, metric2);
         }
     }
 
-    private void initEvents() {
-        cboLoaiTKV.addActionListener(e -> capNhatNhanTheoLoai());
-
-        table.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                int row = table.getSelectedRow();
-                if (row != -1) {
-                    String ma = tableModel.getValueAt(row, 0).toString();
-                    ThietKeVien tkv = quanLyTKV.timKiemTheoMa(ma);
-                    if (tkv != null) {
-                        txtMaTKV.setText(tkv.getMaTKV());
-                        txtHoTen.setText(tkv.getHoTen());
-                        txtNgaySinh.setText(tkv.getNgaySinh());
-                        txtSoDT.setText(tkv.getSoDT());
-                        txtChuyenNganh.setText(tkv.getChuyenNganh());
-                        txtPhanMemChinh.setText(tkv.getPhanMemChinh());
-                        txtSoNamKN.setText(String.valueOf(tkv.getSoNamKN()));
-                        txtLuongCoBan.setText(String.format("%.0f", tkv.getLuongCoBan()));
-
-                        if (tkv instanceof ThietKeVienDoHoa) {
-                            cboLoaiTKV.setSelectedIndex(0);
-                            ThietKeVienDoHoa dh = (ThietKeVienDoHoa) tkv;
-                            txtChiSo1.setText(String.valueOf(dh.getSoAnPham()));
-                            txtChiSo2.setText(Formatter.formatTien(dh.getThuongMoiAnPham()));
-                        } else if (tkv instanceof ThietKeVienUIUX) {
-                            cboLoaiTKV.setSelectedIndex(1);
-                            ThietKeVienUIUX ux = (ThietKeVienUIUX) tkv;
-                            txtChiSo1.setText(String.valueOf(ux.getSoDuAnAppWeb()));
-                            txtChiSo2.setText(Formatter.formatTien(ux.getPhuCapNghienCuuUX()));
-                        }
-
-                        txtMaTKV.setEditable(false);
-                    }
-                }
-            }
-        });
-
-        btnThem.addActionListener(e -> {
-            ThietKeVien tkv = getFormTKV();
-            if (tkv != null) {
-                if (quanLyTKV.themTKV(tkv)) {
-                    quanLyTKV.ghiFile(FILE_NAME);
-                    loadTable(quanLyTKV.getDanhSachTKV());
-                    clearForm();
-                    JOptionPane.showMessageDialog(this, "Them thanh cong!");
-                } else {
-                    JOptionPane.showMessageDialog(this, "Ma TKV da ton tai!");
-                }
-            }
-        });
-
-        btnSua.addActionListener(e -> {
-            ThietKeVien tkv = getFormTKV();
-            if (tkv != null) {
-                if (quanLyTKV.suaTKV(tkv.getMaTKV(), tkv)) {
-                    quanLyTKV.ghiFile(FILE_NAME);
-                    loadTable(quanLyTKV.getDanhSachTKV());
-                    clearForm();
-                    JOptionPane.showMessageDialog(this, "Cap nhat bang thanh cong!");
-                } else {
-                    JOptionPane.showMessageDialog(this, "Khong tim thay Ma TKV can sua!");
-                }
-            }
-        });
-
-        btnXoa.addActionListener(e -> {
-            String maTKV = txtMaTKV.getText().trim();
-            if (maTKV.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Vui long nhap Ma TKV can xoa!");
-                return;
-            }
-
-            int result = JOptionPane.showConfirmDialog(this, "Ban co chac muon xoa TKV nay?", "Xac nhan",
-                    JOptionPane.YES_NO_OPTION);
-            if (result == JOptionPane.YES_OPTION) {
-                if (quanLyTKV.xoaTKV(maTKV)) {
-                    quanLyTKV.ghiFile(FILE_NAME);
-                    loadTable(quanLyTKV.getDanhSachTKV());
-                    clearForm();
-                    JOptionPane.showMessageDialog(this, "Xoa thanh cong!");
-                } else {
-                    JOptionPane.showMessageDialog(this, "Khong tim thay Ma TKV can xoa!");
-                }
-            }
-        });
-
-        btnLamMoi.addActionListener(e -> {
+    private void handleAdd() {
+        Designer designer = buildDesignerFromForm();
+        if (designer == null) {
+            return;
+        }
+        if (designerManager.addDesigner(designer)) {
+            currentList = designerManager.getDesignerList();
+            refreshTable(currentList);
             clearForm();
-            loadTable(quanLyTKV.getDanhSachTKV());
-        });
-
-        btnSapXep.addActionListener(e -> {
-            quanLyTKV.sapXepTheoLuongGiamDan();
-            loadTable(quanLyTKV.getDanhSachTKV());
-        });
-
-        btnTimKiem.addActionListener(e -> {
-            String tuKhoa = txtTimKiem.getText().trim();
-            loadTable(quanLyTKV.timKiemTheoTen(tuKhoa));
-        });
-
-        btnAbout.addActionListener(e -> {
-            JOptionPane.showMessageDialog(this,
-                    "QuanLyTKV - Designer Management Desktop App\n" +
-                            "Version: 1.1 (Windows Desktop Edition)\n" +
-                            "Tech Stack: Java SE, Java Swing, 3-Layer Architecture\n" +
-                            "Author: Nguyen Manh Tien\n" +
-                            "GitHub: https://github.com/Tiennguyen247/QuanLyTKV",
-                    "About QuanLyTKV",
-                    JOptionPane.INFORMATION_MESSAGE);
-        });
-
-        txtTimKiem.addActionListener(e -> btnTimKiem.doClick());
-
-        btnXuatCSV.addActionListener(e -> {
-            if (danhSachHienTai.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Danh sach rong, khong co du lieu de xuat!");
-                return;
-            }
-            JFileChooser fileChooser = new JFileChooser();
-            fileChooser.setDialogTitle("Luu bao cao danh sach Thiet Ke Vien");
-            fileChooser.setSelectedFile(new File("DanhSachThietKeVien.csv"));
-            fileChooser.setFileFilter(new FileNameExtensionFilter("CSV Files (*.csv)", "csv"));
-
-            int userSelection = fileChooser.showSaveDialog(this);
-            if (userSelection == JFileChooser.APPROVE_OPTION) {
-                File fileToSave = fileChooser.getSelectedFile();
-                String path = fileToSave.getAbsolutePath();
-                if (!path.toLowerCase().endsWith(".csv")) {
-                    path += ".csv";
-                }
-                if (quanLyTKV.xuatFileCSV(path, danhSachHienTai)) {
-                    JOptionPane.showMessageDialog(this, "Xuat bao cao Excel (.csv) thanh cong!\nDuong dan: " + path);
-                } else {
-                    JOptionPane.showMessageDialog(this, "Xuat file that bai!");
-                }
-            }
-        });
+            JOptionPane.showMessageDialog(this, "Designer added successfully!");
+        } else {
+            JOptionPane.showMessageDialog(this, "Designer ID already exists!", "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
-    private void loadTable(ArrayList<ThietKeVien> danhSachTKV) {
-        this.danhSachHienTai = danhSachTKV;
-        tableModel.setRowCount(0);
-        double tongQuyLuong = 0;
-        for (ThietKeVien tkv : danhSachTKV) {
-            double thucLinh = 0;
-            try {
-                thucLinh = tkv.tinhThuNhap();
-                tongQuyLuong += thucLinh;
-            } catch (Exception e) {
-                JOptionPane.showMessageDialog(this, "Loi tinh thu nhap: " + e.getMessage());
-            } finally {
+    private void handleUpdate() {
+        String id = txtDesignerId.getText().trim();
+        if (id.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please select or enter a Designer ID to update.");
+            return;
+        }
+        if (designerManager.searchById(id) == null) {
+            JOptionPane.showMessageDialog(this, "Designer ID not found!");
+            return;
+        }
+        Designer updated = buildDesignerFromForm();
+        if (updated == null) {
+            return;
+        }
+        if (designerManager.updateDesigner(id, updated)) {
+            currentList = designerManager.getDesignerList();
+            refreshTable(currentList);
+            JOptionPane.showMessageDialog(this, "Designer updated successfully!");
+        }
+    }
 
+    private void handleDelete() {
+        String id = txtDesignerId.getText().trim();
+        if (id.isEmpty()) {
+            int row = tblDesigners.getSelectedRow();
+            if (row >= 0 && row < currentList.size()) {
+                id = currentList.get(row).getDesignerId();
             }
-            Object[] rowData = {
-                    tkv.getMaTKV(),
-                    tkv.getHoTen(),
-                    tkv.getNgaySinh(),
-                    tkv.getSoDT(),
-                    tkv.getChuyenNganh(),
-                    tkv.getPhanMemChinh(),
-                    tkv.getSoNamKN(),
-                    Formatter.formatTien(tkv.getLuongCoBan()),
-                    Formatter.formatChiSo1(tkv),
-                    Formatter.formatChiSo2(tkv),
-                    Formatter.formatTien(thucLinh)
-            };
-            tableModel.addRow(rowData);
         }
-        if (lblSummary != null) {
-            lblSummary.setText(Formatter.formatSummary(danhSachTKV.size(), tongQuyLuong));
+        if (id == null || id.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please select a designer to delete.");
+            return;
         }
-        txtMaTKV.setEditable(true);
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Delete designer with ID: " + id + "?", "Confirm Delete", JOptionPane.YES_NO_OPTION);
+        if (confirm == JOptionPane.YES_OPTION) {
+            if (designerManager.deleteDesigner(id)) {
+                currentList = designerManager.getDesignerList();
+                refreshTable(currentList);
+                clearForm();
+                JOptionPane.showMessageDialog(this, "Designer deleted successfully!");
+            } else {
+                JOptionPane.showMessageDialog(this, "Designer ID not found!");
+            }
+        }
+    }
+
+    private void handleSearch() {
+        String keyword = txtSearch.getText().trim();
+        if (keyword.isEmpty()) {
+            currentList = designerManager.getDesignerList();
+        } else {
+            currentList = designerManager.searchByName(keyword);
+        }
+        refreshTable(currentList);
+    }
+
+    private void handleActionDemo() {
+        int row = tblDesigners.getSelectedRow();
+        if (row < 0 || row >= currentList.size()) {
+            JOptionPane.showMessageDialog(this, "Please select a designer from the table first.");
+            return;
+        }
+        Designer selected = currentList.get(row);
+        String message = "Designer: " + selected.getFullName() + " (" + selected.getDesignerType() + ")\n\n"
+                + selected.draw() + "\n"
+                + selected.useDesignTool();
+        JOptionPane.showMessageDialog(this, message, "Designer Workflow Actions", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void handleExportCsv() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setSelectedFile(new File("designers_export.csv"));
+        int result = chooser.showSaveDialog(this);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            File target = chooser.getSelectedFile();
+            String path = target.getAbsolutePath();
+            if (!path.toLowerCase().endsWith(".csv")) {
+                path += ".csv";
+            }
+            if (designerManager.exportToCSV(path, currentList)) {
+                JOptionPane.showMessageDialog(this, "Exported CSV successfully to:\n" + path);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to export CSV!", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    private void fillFormFromSelectedRow() {
+        int row = tblDesigners.getSelectedRow();
+        if (row < 0 || row >= currentList.size()) {
+            return;
+        }
+        Designer d = currentList.get(row);
+        txtDesignerId.setText(d.getDesignerId());
+        txtFullName.setText(d.getFullName());
+        txtDateOfBirth.setText(d.getDateOfBirth());
+        txtPhoneNumber.setText(d.getPhoneNumber());
+        txtSpecialization.setText(d.getSpecialization());
+        txtPrimarySoftware.setText(d.getPrimarySoftware());
+        txtYearsExp.setText(String.valueOf(d.getYearsOfExperience()));
+        txtBaseSalary.setText(String.format("%.0f", d.getBaseSalary()));
+
+        if (d instanceof BrandDesigner) {
+            BrandDesigner bd = (BrandDesigner) d;
+            cboRole.setSelectedItem("Brand Designer");
+            updateRoleLabels();
+            txtMetric1.setText(String.valueOf(bd.getPublicationsCount()));
+            txtMetric2.setText(String.format("%.0f", bd.getBonusPerPublication()));
+        } else if (d instanceof UIUXDesigner) {
+            UIUXDesigner ud = (UIUXDesigner) d;
+            cboRole.setSelectedItem("UI/UX Designer");
+            updateRoleLabels();
+            txtMetric1.setText(String.valueOf(ud.getAppWebProjectsCount()));
+            txtMetric2.setText(String.format("%.0f", ud.getUxResearchAllowance()));
+        }
     }
 
     private void clearForm() {
-        cboLoaiTKV.setSelectedIndex(0);
-        txtMaTKV.setText("");
-        txtHoTen.setText("");
-        txtNgaySinh.setText("");
-        txtSoDT.setText("");
-        txtChuyenNganh.setText("");
-        txtPhanMemChinh.setText("");
-        txtSoNamKN.setText("");
-        txtLuongCoBan.setText("");
-        txtChiSo1.setText("");
-        txtChiSo2.setText("");
-        txtTimKiem.setText("");
-        txtMaTKV.setEditable(true);
+        txtDesignerId.setText("");
+        txtFullName.setText("");
+        txtDateOfBirth.setText("");
+        txtPhoneNumber.setText("");
+        txtSpecialization.setText("");
+        txtPrimarySoftware.setText("");
+        txtYearsExp.setText("");
+        txtBaseSalary.setText("");
+        txtMetric1.setText("");
+        txtMetric2.setText("");
+        tblDesigners.clearSelection();
+    }
+
+    private void refreshTable(ArrayList<Designer> list) {
+        tableModel.setRowCount(0);
+        double totalPayroll = 0;
+
+        for (Designer d : list) {
+            double income = 0;
+            try {
+                income = d.calculateIncome();
+            } catch (Exception e) {
+                income = 0;
+            }
+            totalPayroll += income;
+
+            Object[] rowData = {
+                    d.getDesignerId(),
+                    d.getFullName(),
+                    d.getDateOfBirth(),
+                    d.getPhoneNumber(),
+                    d.getSpecialization(),
+                    d.getPrimarySoftware(),
+                    d.getYearsOfExperience(),
+                    Formatter.formatCurrency(d.getBaseSalary()),
+                    d.getDesignerType(),
+                    Formatter.formatMetric1(d),
+                    Formatter.formatMetric2(d),
+                    Formatter.formatCurrency(income)
+            };
+            tableModel.addRow(rowData);
+        }
+
+        lblSummary.setText(Formatter.formatSummary(list.size(), totalPayroll));
     }
 
     public static void main(String[] args) {
-        try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
         SwingUtilities.invokeLater(() -> {
+            try {
+                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            } catch (Exception ignored) {
+            }
             new MainFrame().setVisible(true);
         });
-    }
-
-    private Image createAppIcon() {
-        BufferedImage img = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g2 = img.createGraphics();
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g2.setColor(new Color(25, 118, 210));
-        g2.fillRoundRect(4, 4, 56, 56, 16, 16);
-        g2.setColor(Color.WHITE);
-        g2.setFont(new Font("Segoe UI", Font.BOLD, 22));
-        g2.drawString("TKV", 11, 40);
-        g2.dispose();
-        return img;
     }
 }

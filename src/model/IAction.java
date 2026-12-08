@@ -1,9 +1,13 @@
 package model;
 
 public interface IAction {
-    void hienThiThongTin();
+    void displayInfo();
 
-    double tinhThuNhap() throws Exception;
+    double calculateIncome() throws Exception;
 
     String toFileString();
+
+    String draw();
+
+    String useDesignTool();
 }

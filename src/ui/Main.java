@@ -2,205 +2,218 @@ package ui;
 
 import java.util.ArrayList;
 import java.util.Scanner;
-import model.ThietKeVien;
-import model.ThietKeVienDoHoa;
-import model.ThietKeVienUIUX;
-import service.QuanLyThietKeVien;
+import model.BrandDesigner;
+import model.Designer;
+import model.UIUXDesigner;
+import service.DesignerManager;
 
 public class Main {
-    private static QuanLyThietKeVien qlTKV = new QuanLyThietKeVien();
+    private static DesignerManager designerManager = new DesignerManager();
     private static Scanner scanner = new Scanner(System.in);
 
-    private static ThietKeVien nhapThongTinTKV(int loai) {
-        int soNamKN = 0;
-        double mucLuong = 0;
-        System.out.print("Nhap ma TKV: ");
-        String maTKV = scanner.nextLine();
+    private static Designer inputDesignerInfo(int roleType) {
+        int yearsOfExperience = 0;
+        double baseSalary = 0;
 
-        System.out.print("Nhap ho ten: ");
-        String hoTen = scanner.nextLine();
+        System.out.print("Enter Designer ID: ");
+        String designerId = scanner.nextLine();
 
-        System.out.print("Nhap ngay sinh: ");
-        String ngaySinh = scanner.nextLine();
+        System.out.print("Enter Full Name: ");
+        String fullName = scanner.nextLine();
 
-        System.out.print("Nhap so dien thoai: ");
-        String soDT = scanner.nextLine();
+        System.out.print("Enter Date of Birth (dd/MM/yyyy): ");
+        String dateOfBirth = scanner.nextLine();
 
-        System.out.print("Nhap chuyen nganh: ");
-        String chuyenNganh = scanner.nextLine();
+        System.out.print("Enter Phone Number: ");
+        String phoneNumber = scanner.nextLine();
 
-        System.out.print("Nhap phan mem chinh: ");
-        String phanMemChinh = scanner.nextLine();
+        System.out.print("Enter Specialization: ");
+        String specialization = scanner.nextLine();
+
+        System.out.print("Enter Primary Software (e.g., Figma, Illustrator): ");
+        String primarySoftware = scanner.nextLine();
 
         while (true) {
             try {
-                System.out.print("Nhap so nam kinh nghiem: ");
-                soNamKN = Integer.parseInt(scanner.nextLine());
-
-                if (soNamKN < 0) {
-                    System.out.println("Loi: So nam kinh nghiem phai lon hon hoac bang 0!");
+                System.out.print("Enter Years of Experience: ");
+                yearsOfExperience = Integer.parseInt(scanner.nextLine());
+                if (yearsOfExperience < 0) {
+                    System.out.println("Error: Years of experience must be >= 0!");
                     continue;
                 }
 
-                System.out.print("Nhap muc luong: ");
-                mucLuong = Double.parseDouble(scanner.nextLine());
-
-                if (mucLuong <= 0) {
-                    System.out.println("Loi: Muc luong phai lon hon 0!");
+                System.out.print("Enter Base Salary: ");
+                baseSalary = Double.parseDouble(scanner.nextLine());
+                if (baseSalary <= 0) {
+                    System.out.println("Error: Base salary must be > 0!");
                     continue;
                 }
                 break;
-
             } catch (NumberFormatException e) {
-                System.out.println("Loi: Vui long nhap lai!");
+                System.out.println("Error: Please enter a valid number!");
             }
         }
-        if (loai == 1) {
-            int soAnPham = 0;
-            double thuongMoiAP = 0;
+
+        if (roleType == 1) {
+            int publicationsCount = 0;
+            double bonusPerPublication = 0;
             while (true) {
                 try {
-                    System.out.print("Nhap so an pham: ");
-                    soAnPham = Integer.parseInt(scanner.nextLine());
-                    System.out.print("Nhap thuong moi an pham: ");
-                    thuongMoiAP = Double.parseDouble(scanner.nextLine());
-                    if (soAnPham < 0 || thuongMoiAP < 0) {
-                        System.out.println("Loi: Cac chi so phai >= 0!");
+                    System.out.print("Enter Publications Count: ");
+                    publicationsCount = Integer.parseInt(scanner.nextLine());
+                    System.out.print("Enter Bonus per Publication: ");
+                    bonusPerPublication = Double.parseDouble(scanner.nextLine());
+                    if (publicationsCount < 0 || bonusPerPublication < 0) {
+                        System.out.println("Error: Values must be >= 0!");
                         continue;
                     }
                     break;
                 } catch (NumberFormatException e) {
-                    System.out.println("Loi: Vui long nhap so hop le!");
+                    System.out.println("Error: Please enter a valid number!");
                 }
             }
-            return new ThietKeVienDoHoa(maTKV, hoTen, ngaySinh, soDT, chuyenNganh,
-                    phanMemChinh, soNamKN, mucLuong, soAnPham, thuongMoiAP);
+            return new BrandDesigner(designerId, fullName, dateOfBirth, phoneNumber,
+                    specialization, primarySoftware, yearsOfExperience, baseSalary,
+                    publicationsCount, bonusPerPublication);
         } else {
-            int soDuAn = 0;
-            double phuCapUX = 0;
+            int appWebProjectsCount = 0;
+            double uxResearchAllowance = 0;
             while (true) {
                 try {
-                    System.out.print("Nhap so du an App/Web: ");
-                    soDuAn = Integer.parseInt(scanner.nextLine());
-                    System.out.print("Nhap phu cap nghien cuu UX: ");
-                    phuCapUX = Double.parseDouble(scanner.nextLine());
-                    if (soDuAn < 0 || phuCapUX < 0) {
-                        System.out.println("Loi: Cac chi so phai >= 0!");
+                    System.out.print("Enter App/Web Projects Count: ");
+                    appWebProjectsCount = Integer.parseInt(scanner.nextLine());
+                    System.out.print("Enter UX Research Allowance: ");
+                    uxResearchAllowance = Double.parseDouble(scanner.nextLine());
+                    if (appWebProjectsCount < 0 || uxResearchAllowance < 0) {
+                        System.out.println("Error: Values must be >= 0!");
                         continue;
                     }
                     break;
                 } catch (NumberFormatException e) {
-                    System.out.println("Loi: Vui long nhap so hop le!");
+                    System.out.println("Error: Please enter a valid number!");
                 }
             }
-            return new ThietKeVienUIUX(maTKV, hoTen, ngaySinh, soDT, chuyenNganh,
-                    phanMemChinh, soNamKN, mucLuong, soDuAn, phuCapUX);
+            return new UIUXDesigner(designerId, fullName, dateOfBirth, phoneNumber,
+                    specialization, primarySoftware, yearsOfExperience, baseSalary,
+                    appWebProjectsCount, uxResearchAllowance);
         }
     }
 
-    private static void hienThiMenu() {
-        System.out.println("--Menu--");
-        System.out.println("1. Them thiet ke vien");
-        System.out.println("2. Hien thi danh sach thiet ke vien");
-        System.out.println("3. Sua thong tin thiet ke vien");
-        System.out.println("4. Xoa thiet ke vien");
-        System.out.println("5. Tim kiem theo ten thiet ke vien");
-        System.out.println("6. Sap xep danh sach thiet ke vien theo luong giam dan");
-        System.out.println("0. Thoat");
+    private static void displayMenu() {
+        System.out.println("\n--- DESIGNER MANAGEMENT SYSTEM ---");
+        System.out.println("1. Add Designer");
+        System.out.println("2. Display All Designers");
+        System.out.println("3. Update Designer");
+        System.out.println("4. Delete Designer");
+        System.out.println("5. Search Designer by Name");
+        System.out.println("6. Sort Designers by Income (Descending)");
+        System.out.println("7. Demonstrate Actions (Draw & Design Tool)");
+        System.out.println("0. Exit");
     }
 
     public static void main(String[] args) {
-        int chon;
-        qlTKV.docFile("thietkevien.txt");
+        int choice;
+        designerManager.loadFromFile("designers.txt");
         do {
-            hienThiMenu();
-            System.out.print("Chon chuc nang: ");
+            displayMenu();
+            System.out.print("Select an option: ");
             try {
-                chon = Integer.parseInt(scanner.nextLine());
-                switch (chon) {
+                choice = Integer.parseInt(scanner.nextLine());
+                switch (choice) {
                     case 1:
-                        System.out.print("Chon loai TKV (1. Do hoa | 2. UI/UX): ");
-                        int loai = Integer.parseInt(scanner.nextLine().trim());
-                        if (loai != 1 && loai != 2) {
-                            System.out.println("Loai TKV khong hop le!");
+                        System.out.print("Select Role (1. Brand Designer | 2. UI/UX Designer): ");
+                        int roleType = Integer.parseInt(scanner.nextLine().trim());
+                        if (roleType != 1 && roleType != 2) {
+                            System.out.println("Invalid designer role!");
                             break;
                         }
-                        ThietKeVien tkv = nhapThongTinTKV(loai);
-                        if (qlTKV.themTKV(tkv)) {
-                            System.out.println("Them thiet ke vien thanh cong!");
+                        Designer designer = inputDesignerInfo(roleType);
+                        if (designerManager.addDesigner(designer)) {
+                            System.out.println("Designer added successfully!");
                         } else {
-                            System.out.println("Ma TKV da ton tai. Them that bai!");
+                            System.out.println("Designer ID already exists. Failed to add!");
                         }
                         break;
                     case 2:
-                        ArrayList<ThietKeVien> danhSach = qlTKV.getDanhSachTKV();
-                        if (danhSach.isEmpty()) {
-                            System.out.println("Danh sach thiet ke vien rong.");
+                        ArrayList<Designer> list = designerManager.getDesignerList();
+                        if (list.isEmpty()) {
+                            System.out.println("Designer list is empty.");
                         } else {
-                            for (ThietKeVien t : danhSach) {
-                                t.hienThiThongTin();
+                            for (Designer d : list) {
+                                d.displayInfo();
                             }
                         }
                         break;
                     case 3:
-                        System.out.print("Nhap ma TKV can sua: ");
-                        String maCanSua = scanner.nextLine().trim();
-                        if (qlTKV.timKiemTheoMa(maCanSua) == null) {
-                            System.out.println("Khong tim thay thiet ke vien voi ma TKV nay.");
+                        System.out.print("Enter Designer ID to update: ");
+                        String updateId = scanner.nextLine().trim();
+                        if (designerManager.searchById(updateId) == null) {
+                            System.out.println("Designer not found with this ID.");
                             break;
                         }
-                        System.out.print("Chon loai moi (1. Do hoa | 2. UI/UX): ");
-                        int loaiMoi = Integer.parseInt(scanner.nextLine().trim());
-                        if (loaiMoi != 1 && loaiMoi != 2) {
-                            System.out.println("Loai TKV khong hop le!");
+                        System.out.print("Select New Role (1. Brand Designer | 2. UI/UX Designer): ");
+                        int newRole = Integer.parseInt(scanner.nextLine().trim());
+                        if (newRole != 1 && newRole != 2) {
+                            System.out.println("Invalid designer role!");
                             break;
                         }
-                        ThietKeVien tkvSua = nhapThongTinTKV(loaiMoi);
-                        tkvSua.setMaTKV(maCanSua);
-                        if (qlTKV.suaTKV(maCanSua, tkvSua)) {
-                            System.out.println("Sua thong tin thiet ke vien thanh cong!");
+                        Designer updated = inputDesignerInfo(newRole);
+                        updated.setDesignerId(updateId);
+                        if (designerManager.updateDesigner(updateId, updated)) {
+                            System.out.println("Designer updated successfully!");
                         }
                         break;
                     case 4:
-                        System.out.print("Nhap ma TKV can xoa: ");
-                        String maCanXoa = scanner.nextLine().trim();
-                        if (qlTKV.xoaTKV(maCanXoa)) {
-                            System.out.println("Xoa thiet ke vien thanh cong!");
+                        System.out.print("Enter Designer ID to delete: ");
+                        String deleteId = scanner.nextLine().trim();
+                        if (designerManager.deleteDesigner(deleteId)) {
+                            System.out.println("Designer deleted successfully!");
                         } else {
-                            System.out.println("Khong tim thay thiet ke vien voi ma TKV nay.");
+                            System.out.println("Designer not found with this ID.");
                         }
                         break;
                     case 5:
-                        System.out.print("Nhap tu khoa tim kiem: ");
-                        String tuKhoa = scanner.nextLine();
-                        ArrayList<ThietKeVien> ketQua = qlTKV.timKiemTheoTen(tuKhoa);
-                        if (ketQua.isEmpty()) {
-                            System.out.println("Khong tim thay thiet ke vien nao voi ten nay.");
+                        System.out.print("Enter search keyword: ");
+                        String keyword = scanner.nextLine();
+                        ArrayList<Designer> results = designerManager.searchByName(keyword);
+                        if (results.isEmpty()) {
+                            System.out.println("No designers found matching that name.");
                         } else {
-                            for (ThietKeVien t : ketQua) {
-                                t.hienThiThongTin();
+                            for (Designer d : results) {
+                                d.displayInfo();
                             }
                         }
                         break;
                     case 6:
-                        qlTKV.sapXepTheoLuongGiamDan();
-                        System.out.println("Danh sach thiet ke vien da duoc sap xep theo luong giam dan.");
-                        for (ThietKeVien t : qlTKV.getDanhSachTKV()) {
-                            t.hienThiThongTin();
+                        designerManager.sortByIncomeDescending();
+                        System.out.println("Designers sorted by net income (descending):");
+                        for (Designer d : designerManager.getDesignerList()) {
+                            d.displayInfo();
+                        }
+                        break;
+                    case 7:
+                        ArrayList<Designer> activeList = designerManager.getDesignerList();
+                        if (activeList.isEmpty()) {
+                            System.out.println("Designer list is empty.");
+                        } else {
+                            for (Designer d : activeList) {
+                                System.out.println(d.draw());
+                                System.out.println(d.useDesignTool());
+                            }
                         }
                         break;
                     case 0:
-                        qlTKV.ghiFile("thietkevien.txt");
-                        System.out.println("Thoat chuong trinh.");
+                        designerManager.saveToFile("designers.txt");
+                        System.out.println("Exiting program.");
                         scanner.close();
                         return;
                     default:
-                        System.out.println("Lua chon khong hop le. Vui long chon lai.");
+                        System.out.println("Invalid option. Please try again.");
                 }
             } catch (NumberFormatException e) {
-                System.out.println("Loi: Vui long nhap mot so nguyen!");
-                chon = -1;
+                System.out.println("Error: Please enter a valid integer!");
+                choice = -1;
             }
-        } while (chon != 0);
+        } while (choice != 0);
     }
 }

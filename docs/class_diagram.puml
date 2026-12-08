@@ -4,80 +4,98 @@ skinparam linetype ortho
 
 package model {
     interface IAction {
-        + hienThiThongTin(): void
-        + tinhThuNhap(): double
+        + displayInfo(): void
+        + calculateIncome(): double
         + toFileString(): String
+        + draw(): String
+        + useDesignTool(): String
     }
 
-    abstract class ThietKeVien {
-        # maTKV: String
-        # hoTen: String
-        # ngaySinh: String
-        # soDT: String
-        # chuyenNganh: String
-        # phanMemChinh: String
-        # soNamKN: int
-        # luongCoBan: double
-        + ThietKeVien()
-        + ThietKeVien(maTKV: String, hoTen: String, ngaySinh: String, soDT: String, chuyenNganh: String, phanMemChinh: String, soNamKN: int, luongCoBan: double)
-        + getMaTKV(): String
-        + setMaTKV(maTKV: String): void
-        + getHoTen(): String
-        + setHoTen(hoTen: String): void
-        + getLuongCoBan(): double
-        + setLuongCoBan(luongCoBan: double): void
-        + getLoaiTKV(): String
-        + {abstract} tinhThuNhap(): double
-        + hienThiThongTin(): void
+    abstract class Designer {
+        # designerId: String
+        # fullName: String
+        # dateOfBirth: String
+        # phoneNumber: String
+        # specialization: String
+        # primarySoftware: String
+        # yearsOfExperience: int
+        # baseSalary: double
+        + Designer()
+        + Designer(designerId: String, fullName: String, dateOfBirth: String, phoneNumber: String, specialization: String, primarySoftware: String, yearsOfExperience: int, baseSalary: double)
+        + getDesignerId(): String
+        + setDesignerId(designerId: String): void
+        + getFullName(): String
+        + setFullName(fullName: String): void
+        + getDateOfBirth(): String
+        + setDateOfBirth(dateOfBirth: String): void
+        + getPhoneNumber(): String
+        + setPhoneNumber(phoneNumber: String): void
+        + getSpecialization(): String
+        + setSpecialization(specialization: String): void
+        + getPrimarySoftware(): String
+        + setPrimarySoftware(primarySoftware: String): void
+        + getYearsOfExperience(): int
+        + setYearsOfExperience(yearsOfExperience: int): void
+        + getBaseSalary(): double
+        + setBaseSalary(baseSalary: double): void
+        + getDesignerType(): String
+        + {abstract} calculateIncome(): double
+        + {abstract} draw(): String
+        + useDesignTool(): String
+        + displayInfo(): void
         + toFileString(): String
         + toString(): String
     }
 
-    class ThietKeVienDoHoa {
-        - soAnPham: int
-        - thuongMoiAnPham: double
-        + ThietKeVienDoHoa()
-        + ThietKeVienDoHoa(maTKV: String, hoTen: String, ngaySinh: String, soDT: String, chuyenNganh: String, phanMemChinh: String, soNamKN: int, luongCoBan: double, soAnPham: int, thuongMoiAnPham: double)
-        + getSoAnPham(): int
-        + setSoAnPham(soAnPham: int): void
-        + getThuongMoiAnPham(): double
-        + setThuongMoiAnPham(thuongMoiAnPham: double): void
-        + getLoaiTKV(): String
-        + tinhThuNhap(): double
-        + hienThiThongTin(): void
+    class BrandDesigner {
+        - publicationsCount: int
+        - bonusPerPublication: double
+        + BrandDesigner()
+        + BrandDesigner(designerId: String, fullName: String, dateOfBirth: String, phoneNumber: String, specialization: String, primarySoftware: String, yearsOfExperience: int, baseSalary: double, publicationsCount: int, bonusPerPublication: double)
+        + getPublicationsCount(): int
+        + setPublicationsCount(publicationsCount: int): void
+        + getBonusPerPublication(): double
+        + setBonusPerPublication(bonusPerPublication: double): void
+        + getDesignerType(): String
+        + calculateIncome(): double
+        + draw(): String
+        + useDesignTool(): String
+        + displayInfo(): void
         + toFileString(): String
     }
 
-    class ThietKeVienUIUX {
-        - soDuAnAppWeb: int
-        - phuCapNghienCuuUX: double
-        + ThietKeVienUIUX()
-        + ThietKeVienUIUX(maTKV: String, hoTen: String, ngaySinh: String, soDT: String, chuyenNganh: String, phanMemChinh: String, soNamKN: int, luongCoBan: double, soDuAnAppWeb: int, phuCapNghienCuuUX: double)
-        + getSoDuAnAppWeb(): int
-        + setSoDuAnAppWeb(soDuAnAppWeb: int): void
-        + getPhuCapNghienCuuUX(): double
-        + setPhuCapNghienCuuUX(phuCapNghienCuuUX: double): void
-        + getLoaiTKV(): String
-        + tinhThuNhap(): double
-        + hienThiThongTin(): void
+    class UIUXDesigner {
+        - appWebProjectsCount: int
+        - uxResearchAllowance: double
+        + UIUXDesigner()
+        + UIUXDesigner(designerId: String, fullName: String, dateOfBirth: String, phoneNumber: String, specialization: String, primarySoftware: String, yearsOfExperience: int, baseSalary: double, appWebProjectsCount: int, uxResearchAllowance: double)
+        + getAppWebProjectsCount(): int
+        + setAppWebProjectsCount(appWebProjectsCount: int): void
+        + getUxResearchAllowance(): double
+        + setUxResearchAllowance(uxResearchAllowance: double): void
+        + getDesignerType(): String
+        + calculateIncome(): double
+        + draw(): String
+        + useDesignTool(): String
+        + displayInfo(): void
         + toFileString(): String
     }
 }
 
 package service {
-    class QuanLyThietKeVien {
-        - danhSachTKV: ArrayList<ThietKeVien>
-        + QuanLyThietKeVien()
-        + themTKV(tkv: ThietKeVien): boolean
-        + suaTKV(maTKV: String, tkv: ThietKeVien): boolean
-        + xoaTKV(maTKV: String): boolean
-        + timKiemTheoMa(maTKV: String): ThietKeVien
-        + timKiemTheoTen(tuKhoa: String): ArrayList<ThietKeVien>
-        + sapXepTheoLuongGiamDan(): void
-        + getDanhSachTKV(): ArrayList<ThietKeVien>
-        + ghiFile(tenFile: String): void
-        + docFile(tenFile: String): void
-        + xuatFileCSV(tenFile: String, danhSach: ArrayList<ThietKeVien>): boolean
+    class DesignerManager {
+        - designerList: ArrayList<Designer>
+        + DesignerManager()
+        + searchById(designerId: String): Designer
+        + searchByName(keyword: String): ArrayList<Designer>
+        + addDesigner(designer: Designer): boolean
+        + updateDesigner(designerId: String, updatedDesigner: Designer): boolean
+        + deleteDesigner(designerId: String): boolean
+        + sortByIncomeDescending(): void
+        + getDesignerList(): ArrayList<Designer>
+        + saveToFile(fileName: String): void
+        + loadFromFile(fileName: String): void
+        + exportToCSV(fileName: String, list: ArrayList<Designer>): boolean
     }
 }
 
@@ -85,44 +103,67 @@ package util {
     class ValidationResult {
         - valid: boolean
         - message: String
+        + ValidationResult(valid: boolean, message: String)
+        + isValid(): boolean
+        + getMessage(): String
     }
 
     class Validator {
-        + {static} validateThongTinCoBan(...): ValidationResult
-        + {static} validateChiSoVaLuong(...): ValidationResult
+        + {static} validateBasicInfo(designerId: String, fullName: String, dateOfBirth: String, phoneNumber: String, specialization: String, primarySoftware: String): ValidationResult
+        + {static} validateMetricsAndSalary(yearsExpStr: String, baseSalaryStr: String, metric1Str: String, metric2Str: String, isBrandDesigner: boolean): ValidationResult
     }
 
     class Formatter {
-        + {static} formatTien(value: double): String
-        + {static} formatChiSo1(tkv: ThietKeVien): String
-        + {static} formatChiSo2(tkv: ThietKeVien): String
-        + {static} formatSummary(count: int, tongQuyLuong: double): String
+        + {static} formatCurrency(value: double): String
+        + {static} formatMetric1(designer: Designer): String
+        + {static} formatMetric2(designer: Designer): String
+        + {static} formatSummary(count: int, totalPayroll: double): String
     }
 }
 
 package ui {
     class Main {
-        - {static} qlTKV: QuanLyThietKeVien
+        - {static} designerManager: DesignerManager
         - {static} scanner: Scanner
         + {static} main(args: String[]): void
     }
 
     class MainFrame {
-        - quanLyTKV: QuanLyThietKeVien
-        - danhSachHienTai: ArrayList<ThietKeVien>
+        - designerManager: DesignerManager
+        - currentList: ArrayList<Designer>
         + MainFrame()
         + {static} main(args: String[]): void
     }
 }
 
-ThietKeVien ..|> IAction : implements
-ThietKeVien <|-- ThietKeVienDoHoa : extends
-ThietKeVien <|-- ThietKeVienUIUX : extends
-QuanLyThietKeVien "1" --> "0..*" ThietKeVien : quản lý
-Main --> QuanLyThietKeVien : sử dụng
-Main ..> ThietKeVien
-MainFrame --> QuanLyThietKeVien : sử dụng
-MainFrame ..> ThietKeVien
+package test {
+    class DesignerTestRunner {
+        - {static} passed: int
+        - {static} failed: int
+        + {static} main(args: String[]): void
+    }
+}
+
+Designer ..|> IAction : implements
+Designer <|-- BrandDesigner : extends
+Designer <|-- UIUXDesigner : extends
+DesignerManager "1" --> "0..*" Designer : manages
+Main --> DesignerManager : uses
+Main ..> Designer
+Main ..> BrandDesigner
+Main ..> UIUXDesigner
+MainFrame --> DesignerManager : uses
+MainFrame ..> Designer
+MainFrame ..> BrandDesigner
+MainFrame ..> UIUXDesigner
 MainFrame ..> Validator
+MainFrame ..> ValidationResult
 MainFrame ..> Formatter
+Validator ..> ValidationResult
+DesignerTestRunner --> DesignerManager : uses
+DesignerTestRunner ..> Designer
+DesignerTestRunner ..> BrandDesigner
+DesignerTestRunner ..> UIUXDesigner
+DesignerTestRunner ..> Validator
+DesignerTestRunner ..> Formatter
 @enduml

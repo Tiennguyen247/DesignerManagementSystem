@@ -1,69 +1,78 @@
 package util;
 
 public class Validator {
-    public static ValidationResult validateThongTinCoBan(
-            String maTKV,
-            String hoTen,
-            String ngaySinh,
-            String soDT,
-            String chuyenNganh,
-            String phanMemChinh) {
 
-        if (maTKV == null || maTKV.trim().isEmpty() || hoTen == null || hoTen.trim().isEmpty()) {
-            return new ValidationResult(false, "Vui long nhap Ma TKV va Ho ten!");
+    public static ValidationResult validateBasicInfo(String designerId, String fullName,
+            String dateOfBirth, String phoneNumber,
+            String specialization, String primarySoftware) {
+        if (designerId == null || designerId.trim().isEmpty()) {
+            return new ValidationResult(false, "Designer ID cannot be empty.");
         }
-
-        String allText = (maTKV == null ? "" : maTKV.trim())
-                + (hoTen == null ? "" : hoTen.trim())
-                + (ngaySinh == null ? "" : ngaySinh.trim())
-                + (soDT == null ? "" : soDT.trim())
-                + (chuyenNganh == null ? "" : chuyenNganh.trim())
-                + (phanMemChinh == null ? "" : phanMemChinh.trim());
-
-        if (allText.contains(";")) {
-            return new ValidationResult(false, "Du lieu khong duoc chua ky tu dau cham phay (;)!");
+        if (fullName == null || fullName.trim().isEmpty()) {
+            return new ValidationResult(false, "Full Name cannot be empty.");
         }
-
-        String ns = ngaySinh == null ? "" : ngaySinh.trim();
-        if (!ns.isEmpty() && !ns.matches("^\\d{2}/\\d{2}/\\d{4}$")) {
-            return new ValidationResult(false, "Ngay sinh phai dung dinh dang dd/MM/yyyy (VD: 24/07/2006)!");
+        if (dateOfBirth == null || dateOfBirth.trim().isEmpty()) {
+            return new ValidationResult(false, "Date of Birth cannot be empty.");
         }
-
-        String dt = soDT == null ? "" : soDT.trim();
-        if (!dt.isEmpty() && !dt.matches("^0\\d{9}$")) {
-            return new ValidationResult(false, "So dien thoai phai gom 10 chu so va bat dau bang so 0!");
+        if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
+            return new ValidationResult(false, "Phone Number cannot be empty.");
         }
-
-        return new ValidationResult(true, "");
+        if (specialization == null || specialization.trim().isEmpty()) {
+            return new ValidationResult(false, "Specialization cannot be empty.");
+        }
+        if (primarySoftware == null || primarySoftware.trim().isEmpty()) {
+            return new ValidationResult(false, "Primary Software cannot be empty.");
+        }
+        return new ValidationResult(true, "Valid");
     }
 
-    public static ValidationResult validateChiSoVaLuong(
-            String soNamKNStr,
-            String luongCoBanStr,
-            String chiSo1Str,
-            String chiSo2Str) {
+    public static ValidationResult validateMetricsAndSalary(String yearsExpStr, String baseSalaryStr,
+            String metric1Str, String metric2Str,
+            boolean isBrandDesigner) {
+        int yearsExp;
+        double baseSalary;
+        int metric1;
+        double metric2;
 
         try {
-            int soNamKN = Integer.parseInt(soNamKNStr.trim());
-            if (soNamKN < 0) {
-                return new ValidationResult(false, "Loi: So nam kinh nghiem phai lon hon hoac bang 0!");
+            yearsExp = Integer.parseInt(yearsExpStr.trim());
+            if (yearsExp < 0) {
+                return new ValidationResult(false, "Years of Experience must be >= 0.");
             }
-
-            double luongCoBan = Double.parseDouble(luongCoBanStr.trim());
-            if (luongCoBan <= 0) {
-                return new ValidationResult(false, "Loi: Luong co ban phai lon hon 0!");
-            }
-
-            int chiSo1 = Integer.parseInt(chiSo1Str.trim());
-            double chiSo2 = Double.parseDouble(chiSo2Str.trim());
-            if (chiSo1 < 0 || chiSo2 < 0) {
-                return new ValidationResult(false, "Cac chi so rieng phai >= 0!");
-            }
-
-            return new ValidationResult(true, "");
         } catch (NumberFormatException e) {
-            return new ValidationResult(false,
-                    "Vui long nhap dung dinh dang so cho kinh nghiem, luong va chi so rieng!");
+            return new ValidationResult(false, "Years of Experience must be a valid integer.");
         }
+
+        try {
+            baseSalary = Double.parseDouble(baseSalaryStr.trim());
+            if (baseSalary <= 0) {
+                return new ValidationResult(false, "Base Salary must be greater than 0.");
+            }
+        } catch (NumberFormatException e) {
+            return new ValidationResult(false, "Base Salary must be a valid number.");
+        }
+
+        String metric1Label = isBrandDesigner ? "Publications Count" : "App/Web Projects Count";
+        String metric2Label = isBrandDesigner ? "Bonus per Publication" : "UX Research Allowance";
+
+        try {
+            metric1 = Integer.parseInt(metric1Str.trim());
+            if (metric1 < 0) {
+                return new ValidationResult(false, metric1Label + " must be >= 0.");
+            }
+        } catch (NumberFormatException e) {
+            return new ValidationResult(false, metric1Label + " must be a valid integer.");
+        }
+
+        try {
+            metric2 = Double.parseDouble(metric2Str.trim());
+            if (metric2 < 0) {
+                return new ValidationResult(false, metric2Label + " must be >= 0.");
+            }
+        } catch (NumberFormatException e) {
+            return new ValidationResult(false, metric2Label + " must be a valid number.");
+        }
+
+        return new ValidationResult(true, "Valid");
     }
 }
