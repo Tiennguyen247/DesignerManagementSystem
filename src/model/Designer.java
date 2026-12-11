@@ -1,6 +1,8 @@
 package model;
 
-public abstract class Designer implements IAction {
+import java.io.Serializable;
+
+public abstract class Designer implements IAction, Serializable {
     protected String designerId;
     protected String fullName;
     protected String dateOfBirth;
@@ -9,6 +11,8 @@ public abstract class Designer implements IAction {
     protected String primarySoftware;
     protected int yearsOfExperience;
     protected double baseSalary;
+
+    private static final long serialVersionUID = 1L;
 
     public Designer() {
     }

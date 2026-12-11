@@ -4,13 +4,14 @@ import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.File;
-import java.util.ArrayList;
+import java.util.List;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import model.BrandDesigner;
 import model.Designer;
 import model.UIUXDesigner;
-import service.DesignerManager;
+import service.IManagement;
+import service.Management;
 import util.Formatter;
 import util.ValidationResult;
 import util.Validator;
@@ -18,8 +19,8 @@ import util.Validator;
 public class MainFrame extends JFrame {
     private static final String DATA_FILE = "designers.txt";
 
-    private DesignerManager designerManager;
-    private ArrayList<Designer> currentList;
+    private IManagement designerManager;
+    private List<Designer> currentList;
 
     private JTextField txtDesignerId, txtFullName, txtDateOfBirth, txtPhoneNumber,
             txtSpecialization, txtPrimarySoftware, txtYearsExp, txtBaseSalary,
@@ -32,8 +33,8 @@ public class MainFrame extends JFrame {
             btnSortIncome, btnSaveFile, btnLoadFile, btnExportCsv, btnClear, btnActionDemo;
 
     public MainFrame() {
-        designerManager = new DesignerManager();
-        currentList = designerManager.getDesignerList();
+        designerManager = new Management();
+        currentList = designerManager.getAllDesigners();
 
         initComponents();
         loadInitialData();
@@ -49,7 +50,7 @@ public class MainFrame extends JFrame {
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                designerManager.saveToFile(DATA_FILE);
+                designerManager.saveToTextFile(DATA_FILE);
                 dispose();
                 System.exit(0);
             }
@@ -178,22 +179,22 @@ public class MainFrame extends JFrame {
         btnClear.addActionListener(e -> clearForm());
         btnSearch.addActionListener(e -> handleSearch());
         btnShowAll.addActionListener(e -> {
-            currentList = designerManager.getDesignerList();
+            currentList = designerManager.getAllDesigners();
             refreshTable(currentList);
         });
         btnSortIncome.addActionListener(e -> {
             designerManager.sortByIncomeDescending();
-            currentList = designerManager.getDesignerList();
+            currentList = designerManager.getAllDesigners();
             refreshTable(currentList);
         });
         btnActionDemo.addActionListener(e -> handleActionDemo());
         btnSaveFile.addActionListener(e -> {
-            designerManager.saveToFile(DATA_FILE);
+            designerManager.saveToTextFile(DATA_FILE);
             JOptionPane.showMessageDialog(this, "Saved data to " + DATA_FILE);
         });
         btnLoadFile.addActionListener(e -> {
-            designerManager.loadFromFile(DATA_FILE);
-            currentList = designerManager.getDesignerList();
+            designerManager.loadFromTextFile(DATA_FILE);
+            currentList = designerManager.getAllDesigners();
             refreshTable(currentList);
             JOptionPane.showMessageDialog(this, "Loaded data from " + DATA_FILE);
         });
@@ -214,9 +215,9 @@ public class MainFrame extends JFrame {
     private void loadInitialData() {
         File f = new File(DATA_FILE);
         if (f.exists()) {
-            designerManager.loadFromFile(DATA_FILE);
+            designerManager.loadFromTextFile(DATA_FILE);
         }
-        currentList = designerManager.getDesignerList();
+        currentList = designerManager.getAllDesigners();
         refreshTable(currentList);
     }
 
@@ -263,7 +264,7 @@ public class MainFrame extends JFrame {
             return;
         }
         if (designerManager.addDesigner(designer)) {
-            currentList = designerManager.getDesignerList();
+            currentList = designerManager.getAllDesigners();
             refreshTable(currentList);
             clearForm();
             JOptionPane.showMessageDialog(this, "Designer added successfully!");
@@ -278,7 +279,7 @@ public class MainFrame extends JFrame {
             JOptionPane.showMessageDialog(this, "Please select or enter a Designer ID to update.");
             return;
         }
-        if (designerManager.searchById(id) == null) {
+        if (designerManager.findById(id) == null) {
             JOptionPane.showMessageDialog(this, "Designer ID not found!");
             return;
         }
@@ -287,7 +288,7 @@ public class MainFrame extends JFrame {
             return;
         }
         if (designerManager.updateDesigner(id, updated)) {
-            currentList = designerManager.getDesignerList();
+            currentList = designerManager.getAllDesigners();
             refreshTable(currentList);
             JOptionPane.showMessageDialog(this, "Designer updated successfully!");
         }
@@ -308,8 +309,8 @@ public class MainFrame extends JFrame {
         int confirm = JOptionPane.showConfirmDialog(this,
                 "Delete designer with ID: " + id + "?", "Confirm Delete", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
-            if (designerManager.deleteDesigner(id)) {
-                currentList = designerManager.getDesignerList();
+            if (designerManager.removeDesignerById(id)) {
+                currentList = designerManager.getAllDesigners();
                 refreshTable(currentList);
                 clearForm();
                 JOptionPane.showMessageDialog(this, "Designer deleted successfully!");
@@ -322,7 +323,7 @@ public class MainFrame extends JFrame {
     private void handleSearch() {
         String keyword = txtSearch.getText().trim();
         if (keyword.isEmpty()) {
-            currentList = designerManager.getDesignerList();
+            currentList = designerManager.getAllDesigners();
         } else {
             currentList = designerManager.searchByName(keyword);
         }
@@ -404,7 +405,7 @@ public class MainFrame extends JFrame {
         tblDesigners.clearSelection();
     }
 
-    private void refreshTable(ArrayList<Designer> list) {
+    private void refreshTable(List<Designer> list) {
         tableModel.setRowCount(0);
         double totalPayroll = 0;
 

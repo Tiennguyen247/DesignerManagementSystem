@@ -3,12 +3,12 @@ package test;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.ArrayList;
 import java.util.List;
 import model.BrandDesigner;
 import model.Designer;
 import model.UIUXDesigner;
-import service.DesignerManager;
+import service.IManagement;
+import service.Management;
 import util.Formatter;
 import util.ValidationResult;
 import util.Validator;
@@ -70,17 +70,17 @@ public class DesignerTestRunner {
             }
             assertTrue(threwException, "Negative baseSalary throws IllegalArgumentException");
 
-            DesignerManager manager = new DesignerManager();
+            IManagement manager = new Management();
             assertTrue(manager.addDesigner(bd), "Add BrandDesigner");
             assertTrue(manager.addDesigner(ud), "Add UIUXDesigner");
             assertTrue(!manager.addDesigner(bd), "Reject duplicate Designer ID");
 
-            ArrayList<Designer> searchResults = manager.searchByName("bob");
+            List<Designer> searchResults = manager.searchByName("bob");
             assertTrue(searchResults.size() == 1 && searchResults.get(0).getDesignerId().equals("UX01"),
                     "Search designer by name (case-insensitive)");
 
             manager.sortByIncomeDescending();
-            assertTrue(manager.getDesignerList().get(0).getDesignerId().equals("UX01"),
+            assertTrue(manager.getAllDesigners().get(0).getDesignerId().equals("UX01"),
                     "Sort designers by income descending");
 
             ValidationResult validRes = Validator.validateBasicInfo(
@@ -98,20 +98,35 @@ public class DesignerTestRunner {
             if (!tempDir.exists()) {
                 tempDir.mkdirs();
             }
+
+            // Kiểm thử file văn bản
             File txtFile = new File(tempDir, "test_designers.txt");
-            manager.saveToFile(txtFile.getAbsolutePath());
+            assertTrue(manager.saveToTextFile(txtFile.getAbsolutePath()), "Save designers to text file");
 
-            DesignerManager loadedManager = new DesignerManager();
-            loadedManager.loadFromFile(txtFile.getAbsolutePath());
-            assertTrue(loadedManager.getDesignerList().size() == 2, "Load saved designers from text file");
+            IManagement loadedTextManager = new Management();
+            assertTrue(loadedTextManager.loadFromTextFile(txtFile.getAbsolutePath())
+                    && loadedTextManager.getAllDesigners().size() == 2,
+                    "Load saved designers from text file");
 
+            // Kiểm thử file nhị phân
+            File binFile = new File(tempDir, "test_designers.bin");
+            assertTrue(manager.saveToBinaryFile(binFile.getAbsolutePath()), "Save designers to binary file");
+
+            IManagement loadedBinManager = new Management();
+            assertTrue(loadedBinManager.loadFromBinaryFile(binFile.getAbsolutePath())
+                    && loadedBinManager.getAllDesigners().size() == 2,
+                    "Load saved designers from binary file");
+
+            // Kiểm thử xuất CSV
             File csvFile = new File(tempDir, "test_designers.csv");
-            boolean exported = loadedManager.exportToCSV(csvFile.getAbsolutePath(), loadedManager.getDesignerList());
+            boolean exported = loadedTextManager.exportToCSV(csvFile.getAbsolutePath(),
+                    loadedTextManager.getAllDesigners());
             assertTrue(exported && csvFile.exists(), "Export designers to CSV");
             List<String> csvLines = Files.readAllLines(csvFile.toPath(), StandardCharsets.UTF_8);
             assertTrue(csvLines.size() == 3, "CSV contains header + 2 designer rows");
 
             txtFile.delete();
+            binFile.delete();
             csvFile.delete();
             tempDir.delete();
         } catch (Exception e) {

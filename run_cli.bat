@@ -15,5 +15,5 @@ if errorlevel 1 (
     exit /b 1
 )
 
-java -cp "%OUT_DIR%" ui.Main
+java -cp "%OUT_DIR%" ui.MainConsole
 endlocal
