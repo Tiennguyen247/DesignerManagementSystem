@@ -12,6 +12,8 @@ import model.Designer;
 import model.UIUXDesigner;
 import service.IManagement;
 import service.Management;
+import service.DesignerDatabaseSync;
+import util.DatabaseConnection;
 import util.Formatter;
 import util.ValidationResult;
 import util.Validator;
@@ -50,7 +52,9 @@ public class MainFrame extends JFrame {
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                designerManager.saveToTextFile(DATA_FILE);
+                if (designerManager.saveToTextFile(DATA_FILE)) {
+                    System.out.println("[INFO] " + syncToMySqlAfterSave());
+                }
                 dispose();
                 System.exit(0);
             }
@@ -189,14 +193,22 @@ public class MainFrame extends JFrame {
         });
         btnActionDemo.addActionListener(e -> handleActionDemo());
         btnSaveFile.addActionListener(e -> {
-            designerManager.saveToTextFile(DATA_FILE);
-            JOptionPane.showMessageDialog(this, "Saved data to " + DATA_FILE);
+            if (designerManager.saveToTextFile(DATA_FILE)) {
+                JOptionPane.showMessageDialog(this, syncToMySqlAfterSave());
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to save " + DATA_FILE, "Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
         });
         btnLoadFile.addActionListener(e -> {
-            designerManager.loadFromTextFile(DATA_FILE);
+            String msg = syncFromMySqlBeforeLoad();
+            File f = new File(DATA_FILE);
+            if (f.exists()) {
+                designerManager.loadFromTextFile(DATA_FILE);
+            }
             currentList = designerManager.getAllDesigners();
             refreshTable(currentList);
-            JOptionPane.showMessageDialog(this, "Loaded data from " + DATA_FILE);
+            JOptionPane.showMessageDialog(this, msg);
         });
         btnExportCsv.addActionListener(e -> handleExportCsv());
     }
@@ -213,6 +225,7 @@ public class MainFrame extends JFrame {
     }
 
     private void loadInitialData() {
+        System.out.println("[INFO] " + syncFromMySqlBeforeLoad());
         File f = new File(DATA_FILE);
         if (f.exists()) {
             designerManager.loadFromTextFile(DATA_FILE);
@@ -436,6 +449,35 @@ public class MainFrame extends JFrame {
         }
 
         lblSummary.setText(Formatter.formatSummary(list.size(), totalPayroll));
+    }
+
+    private String syncFromMySqlBeforeLoad() {
+        if (DatabaseConnection.isAvailable()) {
+            try {
+                int dbRows = DesignerDatabaseSync.exportMySQLToTextFile(DATA_FILE);
+                if (dbRows > 0) {
+                    return "Loaded " + dbRows + " records from MySQL & " + DATA_FILE;
+                } else {
+                    int pushed = DesignerDatabaseSync.syncTextFileToMySQL(DATA_FILE);
+                    return "MySQL empty -> seeded " + pushed + " records from " + DATA_FILE;
+                }
+            } catch (Exception e) {
+                return "MySQL error, loaded from " + DATA_FILE + " only (" + e.getMessage() + ")";
+            }
+        }
+        return "MySQL offline -> loaded from " + DATA_FILE + " only.";
+    }
+
+    private String syncToMySqlAfterSave() {
+        if (DatabaseConnection.isAvailable()) {
+            try {
+                int synced = DesignerDatabaseSync.syncTextFileToMySQL(DATA_FILE);
+                return "Saved to " + DATA_FILE + " and synced " + synced + " records to MySQL.";
+            } catch (Exception e) {
+                return "Saved to " + DATA_FILE + " (MySQL sync failed: " + e.getMessage() + ")";
+            }
+        }
+        return "Saved to " + DATA_FILE + " (MySQL offline, file-only mode).";
     }
 
     public static void main(String[] args) {

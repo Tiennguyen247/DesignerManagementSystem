@@ -8,6 +8,8 @@ import model.Designer;
 import model.UIUXDesigner;
 import service.IManagement;
 import service.Management;
+import service.DesignerDatabaseSync;
+import util.DatabaseConnection;
 
 public class MainConsole {
     private static final String DEFAULT_TEXT_FILE = "designers.txt";
@@ -147,6 +149,16 @@ public class MainConsole {
         }
         if (management.saveToTextFile(path)) {
             System.out.println("Successfully wrote text file: " + path);
+            if (DatabaseConnection.isAvailable()) {
+                try {
+                    int synced = DesignerDatabaseSync.syncTextFileToMySQL(path);
+                    System.out.println("[INFO] Da dong bo " + synced + " ban ghi xuong MySQL.");
+                } catch (Exception e) {
+                    System.out.println("[WARN] Da luu file nhung loi dong bo MySQL: " + e.getMessage());
+                }
+            } else {
+                System.out.println("[WARN] MySQL chua bat -> chi luu vao file: " + path);
+            }
         }
     }
 
@@ -155,6 +167,21 @@ public class MainConsole {
         String path = scanner.nextLine().trim();
         if (path.isEmpty()) {
             path = DEFAULT_TEXT_FILE;
+        }
+        if (DatabaseConnection.isAvailable()) {
+            try {
+                int dbRows = DesignerDatabaseSync.exportMySQLToTextFile(path);
+                if (dbRows > 0) {
+                    System.out.println("[INFO] Da tai " + dbRows + " ban ghi tu MySQL.");
+                } else {
+                    int pushed = DesignerDatabaseSync.syncTextFileToMySQL(path);
+                    System.out.println("[INFO] Bang MySQL rong -> da nap san " + pushed + " ban ghi tu " + path);
+                }
+            } catch (Exception e) {
+                System.out.println("[WARN] Loi MySQL, tiep tuc doc tu file: " + e.getMessage());
+            }
+        } else {
+            System.out.println("[WARN] MySQL chua bat -> chay che do File (" + path + ").");
         }
         if (management.loadFromTextFile(path)) {
             System.out.println("Successfully loaded list from text file: " + path);

@@ -1,20 +1,25 @@
 @echo off
+setlocal EnableDelayedExpansion
 chcp 65001 >nul
-setlocal
+cd /d "%~dp0"
 
-set "ROOT_DIR=%~dp0"
-set "OUT_DIR=%ROOT_DIR%out\test"
+if not exist bin mkdir bin
+if exist sources.txt del sources.txt
 
-if not exist "%OUT_DIR%" mkdir "%OUT_DIR%"
-
-dir /s /b "%ROOT_DIR%src\*.java" > "%OUT_DIR%\sources.txt"
-javac -encoding UTF-8 -d "%OUT_DIR%" @"%OUT_DIR%\sources.txt"
-if errorlevel 1 (
-    echo [ERROR] Compile failed for tests.
-    pause
-    exit /b 1
+for /f "delims=" %%f in ('dir /s /b src\*.java') do (
+    set "p=%%f"
+    set "p=!p:\=/!"
+    echo "!p!">>sources.txt
 )
 
-java -cp "%OUT_DIR%" test.DesignerTestRunner
+javac -encoding UTF-8 -cp "lib\*" -d bin @sources.txt
+set "ERR=%errorlevel%"
+if exist sources.txt del sources.txt
+if not "%ERR%"=="0" (
+    echo [ERROR] Compile failed for GUI.
+    pause
+    exit /b %ERR%
+)
+
+java -Dfile.encoding=UTF-8 -cp "bin;lib\*" ui.MainFrame
 pause
-endlocal

@@ -1,31 +1,37 @@
 @echo off
+setlocal EnableDelayedExpansion
 chcp 65001 >nul
-setlocal
+cd /d "%~dp0"
 
-set "ROOT_DIR=%~dp0"
-set "BUILD_DIR=%ROOT_DIR%out\jar_build"
-set "DIST_DIR=%ROOT_DIR%dist"
-set "JAR_PATH=%DIST_DIR%\DesignerManagementSystem.jar"
+if exist bin rmdir /s /q bin
+mkdir bin
+if not exist dist mkdir dist
+if not exist dist\lib mkdir dist\lib
+if exist sources.txt del sources.txt
 
-if exist "%BUILD_DIR%" rmdir /s /q "%BUILD_DIR%"
-mkdir "%BUILD_DIR%"
-if not exist "%DIST_DIR%" mkdir "%DIST_DIR%"
+for /f "delims=" %%f in ('dir /s /b src\*.java') do (
+    set "p=%%f"
+    set "p=!p:\=/!"
+    echo "!p!">>sources.txt
+)
 
-dir /s /b "%ROOT_DIR%src\model\*.java" "%ROOT_DIR%src\service\*.java" "%ROOT_DIR%src\util\*.java" "%ROOT_DIR%src\ui\*.java" > "%BUILD_DIR%\sources.txt"
-javac -encoding UTF-8 -d "%BUILD_DIR%" @"%BUILD_DIR%\sources.txt"
+javac -encoding UTF-8 -cp "lib\*" -d bin @sources.txt
 if errorlevel 1 (
     echo [ERROR] Compile failed while building JAR.
     pause
     exit /b 1
 )
 
-jar cfe "%JAR_PATH%" ui.MainFrame -C "%BUILD_DIR%" .
+jar cfm dist\DesignerManagementSystem.jar manifest.txt -C bin .
 if errorlevel 1 (
     echo [ERROR] Failed to package JAR.
     pause
     exit /b 1
 )
 
-echo [SUCCESS] Built %JAR_PATH%
+if exist lib\*.jar (
+    copy /Y lib\*.jar dist\lib\ >nul
+)
+
+echo [SUCCESS] Built dist\DesignerManagementSystem.jar
 pause
-endlocal
