@@ -66,6 +66,10 @@ DesignerManagementSystem/
 │   └── util/
 │       └── DatabaseConnection.java    # Nạp driver & tạo kết nối MySQL JDBC
 ├── designers.txt                      # Dữ liệu văn bản (UTF-8, phân cách ';')
+├── build_jar.bat                      # Đóng gói file .jar thực thi (nếu sử dụng)
+├── manifest.txt                       # Khai báo Main-Class cho file .jar (nếu sử dụng)
+├── run_cli.bat                        # Chạy giao diện dòng lệnh (ui.MainConsole)
+├── run_gui.bat                        # Chạy giao diện đồ họa (ui.MainFrame)
 └── README.md
 ```
 
@@ -74,8 +78,6 @@ DesignerManagementSystem/
 ```mermaid
 classDiagram
     direction TB
-
-
 
     class IAction {
         <<interface>>
@@ -248,10 +250,10 @@ classDiagram
 
     Management ..|> IManagement
     SQLManagement ..|> IManagement
-    Management o-- Designer : manages
+    Management "1" --> "0..*" Designer : manages
     Management ..> BrandDesigner : creates
     Management ..> UIUXDesigner : creates
-    SQLManagement *-- Management : fileHelper
+    SQLManagement --> Management : fileHelper
     SQLManagement ..> DatabaseConnection : uses
     SQLManagement ..> BrandDesigner : creates
     SQLManagement ..> UIUXDesigner : creates
@@ -261,8 +263,8 @@ classDiagram
     XEventHandler --> XListener : notifies
     MainFrame --|> XFrame
     MainFrame --> IManagement : designerManager
-    MainFrame *-- Management : fileManager
-    MainFrame *-- SQLManagement : sqlManager
+    MainFrame --> Management : fileManager
+    MainFrame --> SQLManagement : sqlManager
     MainFrame ..> DatabaseConnection : checks
     MainFrame ..> BrandDesigner : creates
     MainFrame ..> UIUXDesigner : creates
