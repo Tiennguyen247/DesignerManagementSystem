@@ -1,6 +1,154 @@
-@startuml QuanLyTKV_Class_Diagram
+@startuml DesignerManagementSystem_Class_Diagram
+top to bottom direction
 skinparam classAttributeIconSize 0
-skinparam linetype ortho
+skinparam linetype polyline
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam nodesep 45
+skinparam ranksep 55
+hide empty members
+
+title DesignerManagementSystem - Class Diagram
+
+interface ActionListener <<java.awt.event>>
+abstract class JFrame <<javax.swing>>
+
+package ui {
+    interface XListener {
+        + onAction(action: String): void
+    }
+
+    class XEventHandler {
+        - action: String
+        - listener: XListener
+        + XEventHandler(action: String, listener: XListener)
+        + actionPerformed(e: ActionEvent): void
+    }
+
+    abstract class XFrame {
+        # createButton(text: String, action: String): JButton
+    }
+
+    class MainFrame {
+        - {static} DATA_FILE: String
+        - fileManager: Management
+        - sqlManager: SQLManagement
+        - designerManager: IManagement
+        - currentList: List<Designer>
+        - txtId: JTextField
+        - txtName: JTextField
+        - txtDob: JTextField
+        - txtPhone: JTextField
+        - txtSpec: JTextField
+        - txtSoftware: JTextField
+        - txtProducts: JTextField
+        - txtSalary: JTextField
+        - cboRole: JComboBox<String>
+        - tblDesigners: JTable
+        - tableModel: DefaultTableModel
+        + MainFrame()
+        - initComponents(): void
+        + onAction(action: String): void
+        - loadInitialData(): void
+        - handleLoadFile(): void
+        - handlePrint(): void
+        - handleSaveFile(): void
+        - handleAdd(): void
+        - handleUpdate(): void
+        - handleDelete(): void
+        - handleRefresh(): void
+        - buildDesignerFromForm(): Designer
+        - fillFormFromSelectedRow(): void
+        - clearForm(): void
+        - refreshTable(list: List<Designer>): void
+        + {static} main(args: String[]): void
+    }
+
+    class MainConsole {
+        - {static} DATA_FILE: String
+        - management: IManagement
+        - scanner: Scanner
+        + {static} main(args: String[]): void
+        + start(): void
+        - inputDesigner(fixedId: String): Designer
+        - ask(label: String): String
+    }
+}
+
+package service {
+    interface IManagement {
+        + createNewList(list: List<Designer>): void
+        + addDesigner(d: Designer): boolean
+        + updateDesigner(id: String, d: Designer): boolean
+        + removeDesignerById(id: String): boolean
+        + findById(id: String): Designer
+        + searchByName(keyword: String): List<Designer>
+        + getAllDesigners(): List<Designer>
+        + printAllDesigners(): void
+        + sortByIncomeDescending(): void
+        + saveToTextFile(path: String): boolean
+        + loadFromTextFile(path: String): boolean
+        + saveToBinaryFile(path: String): boolean
+        + loadFromBinaryFile(path: String): boolean
+        + exportToCSV(path: String, list: List<Designer>): boolean
+    }
+
+    class Management {
+        - designers: List<Designer>
+        + createNewList(list: List<Designer>): void
+        + addDesigner(d: Designer): boolean
+        + updateDesigner(id: String, d: Designer): boolean
+        + removeDesignerById(id: String): boolean
+        + findById(id: String): Designer
+        + searchByName(keyword: String): List<Designer>
+        + getAllDesigners(): List<Designer>
+        + printAllDesigners(): void
+        + sortByIncomeDescending(): void
+        + saveToTextFile(path: String): boolean
+        + loadFromTextFile(path: String): boolean
+        + saveToBinaryFile(path: String): boolean
+        + loadFromBinaryFile(path: String): boolean
+        + exportToCSV(path: String, list: List<Designer>): boolean
+    }
+
+    class SQLManagement {
+        - fileHelper: Management
+        - sortByIncomeDesc: boolean
+        + createNewList(list: List<Designer>): void
+        + addDesigner(d: Designer): boolean
+        + updateDesigner(id: String, d: Designer): boolean
+        + removeDesignerById(id: String): boolean
+        + findById(id: String): Designer
+        + searchByName(keyword: String): List<Designer>
+        + getAllDesigners(): List<Designer>
+        + printAllDesigners(): void
+        + sortByIncomeDescending(): void
+        + saveToTextFile(path: String): boolean
+        + loadFromTextFile(path: String): boolean
+        + saveToBinaryFile(path: String): boolean
+        + loadFromBinaryFile(path: String): boolean
+        + exportToCSV(path: String, list: List<Designer>): boolean
+        - getNumberOfProduct(d: Designer): int
+        - replaceAllInDb(list: List<Designer>): boolean
+        - mapRow(rs: ResultSet): Designer
+    }
+
+    note bottom of SQLManagement
+        MySQL table: designers (8 columns)
+        ID | Name | dateOfBirth | phoneNumber
+        specialization | software | numberOfProduct | salary
+    end note
+}
+
+package util {
+    class DatabaseConnection {
+        - {static} URL: String
+        - {static} USER: String
+        - {static} PASSWORD: String
+        + {static} getConnection(): Connection
+        + {static} isAvailable(): boolean
+    }
+}
 
 package model {
     interface IAction {
@@ -82,88 +230,40 @@ package model {
     }
 }
 
-package service {
-    class DesignerManager {
-        - designerList: ArrayList<Designer>
-        + DesignerManager()
-        + searchById(designerId: String): Designer
-        + searchByName(keyword: String): ArrayList<Designer>
-        + addDesigner(designer: Designer): boolean
-        + updateDesigner(designerId: String, updatedDesigner: Designer): boolean
-        + deleteDesigner(designerId: String): boolean
-        + sortByIncomeDescending(): void
-        + getDesignerList(): ArrayList<Designer>
-        + saveToFile(fileName: String): void
-        + loadFromFile(fileName: String): void
-        + exportToCSV(fileName: String, list: ArrayList<Designer>): boolean
-    }
-}
+' Layout ordering hints
+MainFrame -[hidden]down-> IManagement
+SQLManagement -[hidden]right-> DatabaseConnection
+Management -[hidden]down-> IAction
 
-package util {
-    class ValidationResult {
-        - valid: boolean
-        - message: String
-        + ValidationResult(valid: boolean, message: String)
-        + isValid(): boolean
-        + getMessage(): String
-    }
+' UI relationships
+XFrame .up.|> XListener : implements
+XFrame -up-|> JFrame : extends
+XEventHandler .up.|> ActionListener : implements
+XFrame ..> XEventHandler : creates
+XEventHandler --> XListener : notifies
+MainFrame -up-|> XFrame : extends
+MainFrame --> IManagement : designerManager
+MainFrame "1" *-- "1" Management : fileManager
+MainFrame "1" *-- "1" SQLManagement : sqlManager
+MainFrame ..> DatabaseConnection : checks
+MainFrame ..> BrandDesigner : creates
+MainFrame ..> UIUXDesigner : creates
+MainConsole --> IManagement : management
+MainConsole ..> Management : creates
+MainConsole ..> BrandDesigner : creates
+MainConsole ..> UIUXDesigner : creates
 
-    class Validator {
-        + {static} validateBasicInfo(designerId: String, fullName: String, dateOfBirth: String, phoneNumber: String, specialization: String, primarySoftware: String): ValidationResult
-        + {static} validateMetricsAndSalary(yearsExpStr: String, baseSalaryStr: String, metric1Str: String, metric2Str: String, isBrandDesigner: boolean): ValidationResult
-    }
+' Service & Util relationships
+Management .up.|> IManagement : implements
+SQLManagement .up.|> IManagement : implements
+SQLManagement "1" *-left- "1" Management : fileHelper
+SQLManagement .right.> DatabaseConnection : uses
+SQLManagement ..> BrandDesigner : creates
+SQLManagement ..> UIUXDesigner : creates
+Management "1" o-down- "0..*" Designer : manages
 
-    class Formatter {
-        + {static} formatCurrency(value: double): String
-        + {static} formatMetric1(designer: Designer): String
-        + {static} formatMetric2(designer: Designer): String
-        + {static} formatSummary(count: int, totalPayroll: double): String
-    }
-}
-
-package ui {
-    class Main {
-        - {static} designerManager: DesignerManager
-        - {static} scanner: Scanner
-        + {static} main(args: String[]): void
-    }
-
-    class MainFrame {
-        - designerManager: DesignerManager
-        - currentList: ArrayList<Designer>
-        + MainFrame()
-        + {static} main(args: String[]): void
-    }
-}
-
-package test {
-    class DesignerTestRunner {
-        - {static} passed: int
-        - {static} failed: int
-        + {static} main(args: String[]): void
-    }
-}
-
-Designer ..|> IAction : implements
-Designer <|-- BrandDesigner : extends
-Designer <|-- UIUXDesigner : extends
-DesignerManager "1" --> "0..*" Designer : manages
-Main --> DesignerManager : uses
-Main ..> Designer
-Main ..> BrandDesigner
-Main ..> UIUXDesigner
-MainFrame --> DesignerManager : uses
-MainFrame ..> Designer
-MainFrame ..> BrandDesigner
-MainFrame ..> UIUXDesigner
-MainFrame ..> Validator
-MainFrame ..> ValidationResult
-MainFrame ..> Formatter
-Validator ..> ValidationResult
-DesignerTestRunner --> DesignerManager : uses
-DesignerTestRunner ..> Designer
-DesignerTestRunner ..> BrandDesigner
-DesignerTestRunner ..> UIUXDesigner
-DesignerTestRunner ..> Validator
-DesignerTestRunner ..> Formatter
+' Model relationships
+Designer .up.|> IAction : implements
+BrandDesigner -up-|> Designer : extends
+UIUXDesigner -up-|> Designer : extends
 @enduml
