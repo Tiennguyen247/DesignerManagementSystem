@@ -75,17 +75,7 @@ DesignerManagementSystem/
 classDiagram
     direction TB
 
-    class Serializable {
-        <<interface>>
-    }
 
-    class ActionListener {
-        <<interface>>
-    }
-
-    class JFrame {
-        <<abstract>>
-    }
 
     class IAction {
         <<interface>>
@@ -253,7 +243,6 @@ classDiagram
     }
 
     Designer ..|> IAction
-    Designer ..|> Serializable
     Designer <|-- BrandDesigner
     Designer <|-- UIUXDesigner
 
@@ -267,9 +256,7 @@ classDiagram
     SQLManagement ..> BrandDesigner : creates
     SQLManagement ..> UIUXDesigner : creates
 
-    XFrame --|> JFrame
     XFrame ..|> XListener
-    XEventHandler ..|> ActionListener
     XFrame ..> XEventHandler : creates
     XEventHandler --> XListener : notifies
     MainFrame --|> XFrame
@@ -342,9 +329,3 @@ javac -encoding UTF-8 -cp "lib/*" -d out src/model/*.java src/util/*.java src/se
 java -Dfile.encoding=UTF-8 -cp "out:lib/*" ui.MainFrame
 java -Dfile.encoding=UTF-8 -cp "out:lib/*" ui.MainConsole
 ```
-
-### Chạy bằng script `.bat` trên Windows (nếu giữ lại trong repo)
-
-- **Chạy giao diện đồ họa (Swing GUI):** `.\run_gui.bat`
-- **Chạy giao diện dòng lệnh (CLI):** `.\run_cli.bat`
-- **Đóng gói file `.jar`:** `.\build_jar.bat` (chạy bằng `java -jar .\dist\DesignerManagementSystem.jar` với driver MySQL trên classpath nếu chạy `[MySQL Mode]`)
