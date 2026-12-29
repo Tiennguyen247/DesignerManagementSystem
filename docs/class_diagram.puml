@@ -10,6 +10,7 @@ hide empty members
 
 title DesignerManagementSystem - Class Diagram
 
+interface Serializable <<java.io>>
 interface ActionListener <<java.awt.event>>
 abstract class JFrame <<javax.swing>>
 
@@ -77,38 +78,40 @@ package ui {
 
 package service {
     interface IManagement {
-        + createNewList(list: List<Designer>): void
-        + addDesigner(d: Designer): boolean
-        + updateDesigner(id: String, d: Designer): boolean
-        + removeDesignerById(id: String): boolean
-        + findById(id: String): Designer
-        + searchByName(keyword: String): List<Designer>
-        + getAllDesigners(): List<Designer>
+        + createNewList(newDesigners: List<Designer>): void
+        + addDesigner(designer: Designer): boolean
+        + removeDesignerById(designerId: String): boolean
         + printAllDesigners(): void
+        + findById(designerId: String): Designer
+        + searchByName(keyword: String): List<Designer>
         + sortByIncomeDescending(): void
-        + saveToTextFile(path: String): boolean
-        + loadFromTextFile(path: String): boolean
-        + saveToBinaryFile(path: String): boolean
-        + loadFromBinaryFile(path: String): boolean
-        + exportToCSV(path: String, list: List<Designer>): boolean
+        + getAllDesigners(): List<Designer>
+        + saveToTextFile(filePath: String): boolean
+        + loadFromTextFile(filePath: String): boolean
+        + saveToBinaryFile(filePath: String): boolean
+        + loadFromBinaryFile(filePath: String): boolean
+        + updateDesigner(designerId: String, updatedDesigner: Designer): boolean
+        + exportToCSV(filePath: String, list: List<Designer>): boolean
     }
 
     class Management {
         - designers: List<Designer>
-        + createNewList(list: List<Designer>): void
-        + addDesigner(d: Designer): boolean
-        + updateDesigner(id: String, d: Designer): boolean
-        + removeDesignerById(id: String): boolean
-        + findById(id: String): Designer
-        + searchByName(keyword: String): List<Designer>
-        + getAllDesigners(): List<Designer>
+        + Management()
+        + createNewList(newDesigners: List<Designer>): void
+        + addDesigner(designer: Designer): boolean
+        + removeDesignerById(designerId: String): boolean
         + printAllDesigners(): void
+        + findById(designerId: String): Designer
+        + searchByName(keyword: String): List<Designer>
         + sortByIncomeDescending(): void
-        + saveToTextFile(path: String): boolean
-        + loadFromTextFile(path: String): boolean
-        + saveToBinaryFile(path: String): boolean
-        + loadFromBinaryFile(path: String): boolean
-        + exportToCSV(path: String, list: List<Designer>): boolean
+        + getAllDesigners(): List<Designer>
+        + saveToTextFile(filePath: String): boolean
+        + loadFromTextFile(filePath: String): boolean
+        + saveToBinaryFile(filePath: String): boolean
+        + loadFromBinaryFile(filePath: String): boolean
+        - parseDesignerLine(line: String): Designer
+        + updateDesigner(designerId: String, updatedDesigner: Designer): boolean
+        + exportToCSV(filePath: String, list: List<Designer>): boolean
     }
 
     class SQLManagement {
@@ -130,7 +133,7 @@ package service {
         + exportToCSV(path: String, list: List<Designer>): boolean
         - getNumberOfProduct(d: Designer): int
         - replaceAllInDb(list: List<Designer>): boolean
-        - mapRow(rs: ResultSet): Designer
+        - mapRow(rs: ResultSet): Designer throws SQLException
     }
 
     note bottom of SQLManagement
@@ -145,15 +148,20 @@ package util {
         - {static} URL: String
         - {static} USER: String
         - {static} PASSWORD: String
-        + {static} getConnection(): Connection
+        + {static} getConnection(): Connection throws SQLException
         + {static} isAvailable(): boolean
     }
+
+    note bottom of DatabaseConnection
+        DB: localhost:3306/designer_management
+        Driver: com.mysql.cj.jdbc.Driver
+    end note
 }
 
 package model {
     interface IAction {
         + displayInfo(): void
-        + calculateIncome(): double
+        + calculateIncome(): double throws Exception
         + toFileString(): String
         + draw(): String
         + useDesignTool(): String
@@ -168,26 +176,27 @@ package model {
         # primarySoftware: String
         # yearsOfExperience: int
         # baseSalary: double
+        - {static} serialVersionUID: long = 1L
         + Designer()
         + Designer(designerId: String, fullName: String, dateOfBirth: String, phoneNumber: String, specialization: String, primarySoftware: String, yearsOfExperience: int, baseSalary: double)
         + getDesignerId(): String
-        + setDesignerId(designerId: String): void
         + getFullName(): String
-        + setFullName(fullName: String): void
         + getDateOfBirth(): String
-        + setDateOfBirth(dateOfBirth: String): void
         + getPhoneNumber(): String
-        + setPhoneNumber(phoneNumber: String): void
         + getSpecialization(): String
-        + setSpecialization(specialization: String): void
         + getPrimarySoftware(): String
-        + setPrimarySoftware(primarySoftware: String): void
         + getYearsOfExperience(): int
-        + setYearsOfExperience(yearsOfExperience: int): void
         + getBaseSalary(): double
+        + setDesignerId(designerId: String): void
+        + setFullName(fullName: String): void
+        + setDateOfBirth(dateOfBirth: String): void
+        + setPhoneNumber(phoneNumber: String): void
+        + setSpecialization(specialization: String): void
+        + setPrimarySoftware(primarySoftware: String): void
+        + setYearsOfExperience(yearsOfExperience: int): void
         + setBaseSalary(baseSalary: double): void
         + getDesignerType(): String
-        + {abstract} calculateIncome(): double
+        + {abstract} calculateIncome(): double throws Exception
         + {abstract} draw(): String
         + useDesignTool(): String
         + displayInfo(): void
@@ -201,11 +210,11 @@ package model {
         + BrandDesigner()
         + BrandDesigner(designerId: String, fullName: String, dateOfBirth: String, phoneNumber: String, specialization: String, primarySoftware: String, yearsOfExperience: int, baseSalary: double, publicationsCount: int, bonusPerPublication: double)
         + getPublicationsCount(): int
-        + setPublicationsCount(publicationsCount: int): void
         + getBonusPerPublication(): double
+        + setPublicationsCount(publicationsCount: int): void
         + setBonusPerPublication(bonusPerPublication: double): void
         + getDesignerType(): String
-        + calculateIncome(): double
+        + calculateIncome(): double throws Exception
         + draw(): String
         + useDesignTool(): String
         + displayInfo(): void
@@ -218,11 +227,11 @@ package model {
         + UIUXDesigner()
         + UIUXDesigner(designerId: String, fullName: String, dateOfBirth: String, phoneNumber: String, specialization: String, primarySoftware: String, yearsOfExperience: int, baseSalary: double, appWebProjectsCount: int, uxResearchAllowance: double)
         + getAppWebProjectsCount(): int
-        + setAppWebProjectsCount(appWebProjectsCount: int): void
         + getUxResearchAllowance(): double
+        + setAppWebProjectsCount(appWebProjectsCount: int): void
         + setUxResearchAllowance(uxResearchAllowance: double): void
         + getDesignerType(): String
-        + calculateIncome(): double
+        + calculateIncome(): double throws Exception
         + draw(): String
         + useDesignTool(): String
         + displayInfo(): void
@@ -234,6 +243,7 @@ package model {
 MainFrame -[hidden]down-> IManagement
 SQLManagement -[hidden]right-> DatabaseConnection
 Management -[hidden]down-> IAction
+Serializable -[hidden]right-> IAction
 
 ' UI relationships
 XFrame .up.|> XListener : implements
@@ -261,9 +271,12 @@ SQLManagement .right.> DatabaseConnection : uses
 SQLManagement ..> BrandDesigner : creates
 SQLManagement ..> UIUXDesigner : creates
 Management "1" o-down- "0..*" Designer : manages
+Management ..> BrandDesigner : creates
+Management ..> UIUXDesigner : creates
 
 ' Model relationships
 Designer .up.|> IAction : implements
+Designer .up.|> Serializable : implements
 BrandDesigner -up-|> Designer : extends
 UIUXDesigner -up-|> Designer : extends
 @enduml
