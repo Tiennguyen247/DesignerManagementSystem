@@ -1,6 +1,6 @@
-# DesignerManagementSystem — Ứng dụng Quản lý Thiết kế viên (Java SE & Swing)
+# DesignerManagementSystem — Ứng dụng Quản lý Thiết kế viên (Java SE, Swing & MySQL JDBC)
 
-Ứng dụng Desktop quản lý hồ sơ và thu nhập thiết kế viên (**Brand Designer** và **UI/UX Designer**) được xây dựng bằng **Java SE thuần** (không sử dụng thư viện ngoài), áp dụng kiến trúc phân tầng rõ ràng, hỗ trợ thao tác CRUD, tìm kiếm, sắp xếp theo thu nhập giảm dần, minh họa hành động thiết kế (`draw()` và `useDesignTool()`), lưu/đọc danh sách đối tượng ra **file văn bản (`.txt`)** và **file nhị phân (`.dat` / `.bin`)**, xuất báo cáo Excel-compatible `.csv` (UTF-8 BOM) và đóng gói file `.jar` thực thi độc lập trên Windows.
+Ứng dụng Desktop quản lý hồ sơ thiết kế viên (**Brand Designer** và **UI/UX Designer**) được xây dựng bằng **Java SE**, giao diện **Swing** và kết nối **MySQL qua JDBC** (`mysql-connector-j`). Ứng dụng áp dụng kiến trúc phân tầng rõ ràng (`model`, `service`, `ui`, `util`), hỗ trợ **tự động chuyển đổi chế độ `[MySQL Mode]` / `[File Mode]`**, thao tác CRUD, in danh sách, đọc/ghi **file văn bản (`.txt`)**, hỗ trợ phương thức đọc/ghi **file nhị phân** và xuất **`.csv` (UTF-8 BOM)** trong tầng `service`.
 
 ---
 
@@ -15,21 +15,26 @@ _(File thiết kế gốc trên Figma được lưu tại `docs/DesignerManageme
 ## Tính năng chính
 
 - **Quản lý 2 nhóm thiết kế viên (Interface, Lớp trừu tượng, Kế thừa & Tuần tự hóa):**
-  - **Interface `IAction`:** quy định các hành động chuẩn gồm `displayInfo()`, `calculateIncome()`, `toFileString()`, `draw()` và `useDesignTool()`.
-  - **Lớp trừu tượng `Designer` (triển khai `IAction` và `Serializable`):** đóng gói thuộc tính chung (`designerId`, `fullName`, `dateOfBirth`, `phoneNumber`, `specialization`, `primarySoftware`, `yearsOfExperience`, `baseSalary`) và hành động mặc định `useDesignTool()`.
-  - **Brand Designer (`BrandDesigner`):** tính thu nhập theo công thức `baseSalary + publicationsCount * bonusPerPublication`, hỗ trợ phác thảo nhận diện thương hiệu (`draw()`) và thao tác công cụ thiết kế (`useDesignTool()`).
-  - **UI/UX Designer (`UIUXDesigner`):** tính thu nhập theo công thức `baseSalary + appWebProjectsCount * 1_500_000 + uxResearchAllowance`, hỗ trợ vẽ wireframe/luồng người dùng (`draw()`) và thao tác công cụ thiết kế (`useDesignTool()`).
-- **Tầng quản lý nghiệp vụ chuẩn hóa qua Interface (`IManagement` & `Management`):**
-  - **Interface `IManagement`:** định nghĩa đầy đủ các thao tác khởi tạo danh sách mới, thêm phần tử, cập nhật, xóa phần tử, in danh sách, tìm kiếm theo mã/tên, sắp xếp theo thu nhập, ghi/đọc danh sách ra file văn bản và file nhị phân.
-  - **Lớp `Management`:** triển khai `IManagement`, quản lý danh sách `Designer` và xử lý xuất/nhập dữ liệu.
-- **Giao diện dòng lệnh (`MainConsole`):** Sử dụng `Management` để cung cấp menu tương tác đầy đủ trên console (nhập mới danh sách, thêm, sửa, xóa, in danh sách, tìm kiếm, sắp xếp, chạy thử hành động thiết kế, lưu/tải file văn bản và nhị phân).
-- **Giao diện đồ họa Swing & Kiến trúc xử lý sự kiện tách lớp (`ui`):**
-  - Tách biệt danh mục sự kiện (`EventCatalog`), danh mục trình xử lý (`EventHandlerCatalog`), bộ đăng ký xử lý (`XEventHandler`), bộ lắng nghe (`XListener`) và bộ điều hợp chuột/cửa sổ (`XAdapter`) khỏi khung giao diện chính (`XFrame` / `MainFrame`).
-- **Lưu trữ & Xuất dữ liệu đa định dạng:**
-  - Đọc/ghi danh sách đối tượng ra **file văn bản** (`designers.txt`, UTF-8, phân cách `;`).
-  - Đọc/ghi danh sách đối tượng ra **file nhị phân** (`designers.bin` / `.dat`) thông qua `ObjectOutputStream` và `ObjectInputStream`.
-  - Xuất danh sách hiện tại ra **file `.csv`** kèm UTF-8 BOM để mở tiếng Việt chuẩn trên Microsoft Excel.
-- **Tách lớp tiện ích & Kiểm thử tự động:** Tách riêng `Validator`, `ValidationResult`, `Formatter` khỏi giao diện, kèm bộ kiểm thử tự động `DesignerTestRunner` chạy trực tiếp bằng Java SE thuần.
+  - **Interface `IAction`:** quy định các hành động `displayInfo()`, `calculateIncome() throws Exception`, `toFileString()`, `draw()` và `useDesignTool()`.
+  - **Lớp trừu tượng `Designer` (triển khai `IAction` và `Serializable`, `serialVersionUID = 1L`):** đóng gói thuộc tính chung (`designerId`, `fullName`, `dateOfBirth`, `phoneNumber`, `specialization`, `primarySoftware`, `yearsOfExperience`, `baseSalary`) và cài đặt mặc định `useDesignTool()`, `displayInfo()`, `toFileString()`, `toString()`.
+  - **Brand Designer (`BrandDesigner`):** bổ sung `publicationsCount`, `bonusPerPublication`; tính thu nhập theo công thức `baseSalary + (publicationsCount * bonusPerPublication)` (ném `IllegalArgumentException` nếu giá trị âm), ghi đè `draw()`, `useDesignTool()`, `displayInfo()`, `toFileString()`.
+  - **UI/UX Designer (`UIUXDesigner`):** bổ sung `appWebProjectsCount`, `uxResearchAllowance`; tính thu nhập theo công thức `baseSalary + (appWebProjectsCount * 1500000) + uxResearchAllowance` (ném `IllegalArgumentException` nếu giá trị âm), ghi đè `draw()`, `useDesignTool()`, `displayInfo()`, `toFileString()`.
+- **Tầng quản lý nghiệp vụ chuẩn hóa qua Interface (`IManagement`):**
+  - Định nghĩa đầy đủ 14 phương thức: `createNewList`, `addDesigner`, `removeDesignerById`, `printAllDesigners`, `findById`, `searchByName`, `sortByIncomeDescending`, `getAllDesigners`, `saveToTextFile`, `loadFromTextFile`, `saveToBinaryFile`, `loadFromBinaryFile`, `updateDesigner`, `exportToCSV`.
+  - **`Management`:** quản lý danh sách `List<Designer>` trong bộ nhớ, hỗ trợ đọc/ghi file văn bản (`designers.txt`, UTF-8, phân cách `;`, 11 trường), đọc/ghi file nhị phân (`ObjectOutputStream` / `ObjectInputStream`) và xuất CSV có UTF-8 BOM (`\uFEFF`) mở đúng tiếng Việt trên Excel.
+  - **`SQLManagement`:** thao tác trực tiếp bảng `designers` (8 cột) trong MySQL qua `PreparedStatement`, `ResultSet` và `try-with-resources`; dùng transaction + batch insert (`replaceAllInDb`) khi nạp file hoặc thay thế toàn bộ danh sách; ủy quyền thao tác file/CSV cho `fileHelper: Management`.
+- **Tiện ích kết nối cơ sở dữ liệu (`util.DatabaseConnection`):**
+  - Nạp trình điều khiển `com.mysql.cj.jdbc.Driver`, thiết lập kết nối JDBC tới `jdbc:mysql://localhost:3306/designer_management` (`getConnection()`), và kiểm tra trạng thái sẵn sàng của MySQL (`isAvailable()`).
+- **Giao diện đồ họa Swing & Xử lý sự kiện tách lớp (`ui`):**
+  - **`XListener`**, **`XEventHandler`** (triển khai `ActionListener`) và lớp trừu tượng **`XFrame`** (kế thừa `JFrame`, triển khai `XListener`, cung cấp helper `createButton(text, action)`) tách riêng cơ chế gắn sự kiện khỏi màn hình chính.
+  - **`MainFrame`** (kế thừa `XFrame`, kích thước `1020 x 620`):
+    - Tự kiểm tra `DatabaseConnection.isAvailable()` khi khởi chạy để chọn **`[MySQL Mode]`** (`SQLManagement`) hoặc **`[File Mode]`** (`Management`) thông qua đa hình `IManagement`.
+    - Ở chế độ `[MySQL Mode]`, nếu bảng `designers` rỗng và có sẵn `designers.txt`, ứng dụng tự động nạp dữ liệu từ file vào MySQL.
+    - Form **`Designer Info`**: gồm `ID`, `Name`, `Birthday`, `Phone Number`, `Specialization`, `Software`, `Product Count`, `Salary` và dropdown `Role` (`Brand Designer`, `UI/UX Designer`).
+    - Bảng **`JTable`** gồm 8 cột không cho sửa trực tiếp (bấm vào dòng sẽ tự điền lên form): `ID`, `Name`, `Birthday`, `Phone Number`, `Specialization`, `Software`, `Product Count`, `Salary`.
+    - **7 nút thao tác:** `Add`, `Update`, `Delete`, `Refresh` (xóa dữ liệu hiển thị trên bảng và reset form), `Save File`, `Load File`, `Print` (in danh sách ra terminal).
+- **Giao diện dòng lệnh (`ui.MainConsole`):**
+  - Sử dụng `Management` qua `IManagement` để thao tác trên `designers.txt` với các chức năng: nạp file, in danh sách, lưu file, thêm, sửa theo ID, xóa theo ID, làm mới (xóa danh sách trong bộ nhớ) và thoát.
 
 ---
 
@@ -40,17 +45,27 @@ DesignerManagementSystem/
 ├── docs/
 │   ├── DesignerManagementSystem.fig   # File nguồn thiết kế giao diện Figma
 │   └── ui-mockup.png                  # Ảnh xuất giao diện từ Figma
+├── lib/
+│   └── mysql-connector-j-*.jar        # JDBC Driver kết nối MySQL (tải bổ sung nếu chưa có)
 ├── src/
-│   ├── model/                         # IAction, Designer, BrandDesigner, UIUXDesigner
-│   ├── service/                       # IManagement, Management
-│   ├── ui/                            # XFrame, MainFrame, MainConsole, EventCatalog, EventHandlerCatalog, XEventHandler, XListener, XAdapter
-│   ├── util/                          # Validator, ValidationResult, Formatter
-│   └── test/                          # DesignerTestRunner
-├── build_jar.bat                      # Đóng gói file .jar thực thi
-├── manifest.txt                       # Khai báo Main-Class cho file .jar
-├── run_cli.bat                        # Chạy giao diện dòng lệnh (MainConsole)
-├── run_gui.bat                        # Chạy giao diện đồ họa Swing (XFrame / MainFrame)
-├── run_tests.bat                      # Chạy bộ kiểm thử tự động
+│   ├── model/
+│   │   ├── BrandDesigner.java         # Lớp con Brand Designer
+│   │   ├── Designer.java              # Lớp trừu tượng (implements IAction, Serializable)
+│   │   ├── IAction.java               # Interface hành động của Designer
+│   │   └── UIUXDesigner.java          # Lớp con UI/UX Designer
+│   ├── service/
+│   │   ├── IManagement.java           # Interface tầng nghiệp vụ quản lý
+│   │   ├── Management.java            # Triển khai lưu trữ bộ nhớ & file/CSV
+│   │   └── SQLManagement.java         # Triển khai lưu trữ MySQL (JDBC)
+│   ├── ui/
+│   │   ├── MainConsole.java           # Giao diện dòng lệnh (CLI)
+│   │   ├── MainFrame.java             # Giao diện đồ họa Swing chính
+│   │   ├── XEventHandler.java         # Bộ chuyển tiếp ActionListener -> XListener
+│   │   ├── XFrame.java                # Lớp cơ sở JFrame có helper createButton
+│   │   └── XListener.java             # Interface lắng nghe sự kiện onAction
+│   └── util/
+│       └── DatabaseConnection.java    # Nạp driver & tạo kết nối MySQL JDBC
+├── designers.txt                      # Dữ liệu văn bản (UTF-8, phân cách ';')
 └── README.md
 ```
 
@@ -59,6 +74,18 @@ DesignerManagementSystem/
 ```mermaid
 classDiagram
     direction TB
+
+    class Serializable {
+        <<interface>>
+    }
+
+    class ActionListener {
+        <<interface>>
+    }
+
+    class JFrame {
+        <<abstract>>
+    }
 
     class IAction {
         <<interface>>
@@ -79,17 +106,23 @@ classDiagram
         #String primarySoftware
         #int yearsOfExperience
         #double baseSalary
+        -long serialVersionUID$
         +getDesignerType() String
         +calculateIncome()* double
         +draw()* String
         +useDesignTool() String
         +displayInfo() void
         +toFileString() String
+        +toString() String
     }
 
     class BrandDesigner {
         -int publicationsCount
         -double bonusPerPublication
+        +getPublicationsCount() int
+        +getBonusPerPublication() double
+        +setPublicationsCount(int) void
+        +setBonusPerPublication(double) void
         +getDesignerType() String
         +calculateIncome() double
         +draw() String
@@ -101,6 +134,10 @@ classDiagram
     class UIUXDesigner {
         -int appWebProjectsCount
         -double uxResearchAllowance
+        +getAppWebProjectsCount() int
+        +getUxResearchAllowance() double
+        +setAppWebProjectsCount(int) void
+        +setUxResearchAllowance(double) void
         +getDesignerType() String
         +calculateIncome() double
         +draw() String
@@ -113,10 +150,9 @@ classDiagram
         <<interface>>
         +createNewList(List~Designer~) void
         +addDesigner(Designer) boolean
-        +updateDesigner(String, Designer) boolean
-        +deleteDesigner(String) boolean
+        +removeDesignerById(String) boolean
         +printAllDesigners() void
-        +searchById(String) Designer
+        +findById(String) Designer
         +searchByName(String) List~Designer~
         +sortByIncomeDescending() void
         +getAllDesigners() List~Designer~
@@ -124,115 +160,157 @@ classDiagram
         +loadFromTextFile(String) boolean
         +saveToBinaryFile(String) boolean
         +loadFromBinaryFile(String) boolean
+        +updateDesigner(String, Designer) boolean
         +exportToCSV(String, List~Designer~) boolean
     }
 
     class Management {
         -List~Designer~ designers
+        +Management()
+        +createNewList(List~Designer~) void
+        +addDesigner(Designer) boolean
+        +removeDesignerById(String) boolean
+        +printAllDesigners() void
+        +findById(String) Designer
+        +searchByName(String) List~Designer~
+        +sortByIncomeDescending() void
+        +getAllDesigners() List~Designer~
+        +saveToTextFile(String) boolean
+        +loadFromTextFile(String) boolean
+        +saveToBinaryFile(String) boolean
+        +loadFromBinaryFile(String) boolean
+        -parseDesignerLine(String) Designer
+        +updateDesigner(String, Designer) boolean
+        +exportToCSV(String, List~Designer~) boolean
+    }
+
+    class SQLManagement {
+        -Management fileHelper
+        -boolean sortByIncomeDesc
         +createNewList(List~Designer~) void
         +addDesigner(Designer) boolean
         +updateDesigner(String, Designer) boolean
-        +deleteDesigner(String) boolean
+        +removeDesignerById(String) boolean
+        +findById(String) Designer
+        +searchByName(String) List~Designer~
+        +getAllDesigners() List~Designer~
         +printAllDesigners() void
+        +sortByIncomeDescending() void
         +saveToTextFile(String) boolean
         +loadFromTextFile(String) boolean
         +saveToBinaryFile(String) boolean
         +loadFromBinaryFile(String) boolean
         +exportToCSV(String, List~Designer~) boolean
+        -getNumberOfProduct(Designer) int
+        -replaceAllInDb(List~Designer~) boolean
+        -mapRow(ResultSet) Designer
     }
 
-    class MainConsole {
-        -IManagement management
-        -Scanner scanner
-        +start() void
-        +main(String[] args) void
-    }
-
-    class EventCatalog {
-        +EVT_ADD$ String
-        +EVT_UPDATE$ String
-        +EVT_DELETE$ String
-        +EVT_SAVE_FILE$ String
-        +EVT_LOAD_FILE$ String
-        +getAllEvents()$ Map~String, String~
-        +getDescription(String)$ String
-    }
-
-    class EventHandlerCatalog {
-        +register(String, Runnable)$ void
-        +getHandler(String)$ Runnable
-        +dispatch(String)$ void
-    }
-
-    class XEventHandler {
-        -XFrame frame
-        +XEventHandler(XFrame)
+    class DatabaseConnection {
+        -String URL$
+        -String USER$
+        -String PASSWORD$
+        +getConnection()$ Connection
+        +isAvailable()$ boolean
     }
 
     class XListener {
-        -String actionEventCode
-        +actionPerformed(ActionEvent) void
-        +valueChanged(ListSelectionEvent) void
+        <<interface>>
+        +onAction(String) void
     }
 
-    class XAdapter {
-        -XFrame frame
-        +mouseClicked(MouseEvent) void
-        +asWindowAdapter() WindowAdapter
+    class XEventHandler {
+        -String action
+        -XListener listener
+        +XEventHandler(String, XListener)
+        +actionPerformed(ActionEvent) void
     }
 
     class XFrame {
+        <<abstract>>
+        #createButton(String, String) JButton
+    }
+
+    class MainFrame {
+        -String DATA_FILE$
+        -Management fileManager
+        -SQLManagement sqlManager
+        -IManagement designerManager
+        -List~Designer~ currentList
+        +MainFrame()
+        +onAction(String) void
+        +main(String[] args)$ void
+    }
+
+    class MainConsole {
+        -String DATA_FILE$
         -IManagement management
-        -XAdapter adapter
-        +main(String[] args) void
-    }
-
-    class Validator {
-        +validateBasicInfo(...) ValidationResult
-        +validateMetricsAndSalary(...) ValidationResult
-    }
-
-    class ValidationResult {
-        -boolean valid
-        -String message
-        +isValid() boolean
-        +getMessage() String
-    }
-
-    class Formatter {
-        +formatCurrency(double value) String
-        +formatMetric1(Designer designer) String
-        +formatMetric2(Designer designer) String
-        +formatSummary(int count, double totalPayroll) String
-    }
-
-    class DesignerTestRunner {
-        +main(String[] args) void
+        -Scanner scanner
+        +start() void
+        -inputDesigner(String) Designer
+        -ask(String) String
+        +main(String[] args)$ void
     }
 
     Designer ..|> IAction
+    Designer ..|> Serializable
     Designer <|-- BrandDesigner
     Designer <|-- UIUXDesigner
+
     Management ..|> IManagement
+    SQLManagement ..|> IManagement
     Management o-- Designer : manages
-    MainConsole --> IManagement : uses
+    Management ..> BrandDesigner : creates
+    Management ..> UIUXDesigner : creates
+    SQLManagement *-- Management : fileHelper
+    SQLManagement ..> DatabaseConnection : uses
+    SQLManagement ..> BrandDesigner : creates
+    SQLManagement ..> UIUXDesigner : creates
+
+    XFrame --|> JFrame
+    XFrame ..|> XListener
+    XEventHandler ..|> ActionListener
+    XFrame ..> XEventHandler : creates
+    XEventHandler --> XListener : notifies
+    MainFrame --|> XFrame
+    MainFrame --> IManagement : designerManager
+    MainFrame *-- Management : fileManager
+    MainFrame *-- SQLManagement : sqlManager
+    MainFrame ..> DatabaseConnection : checks
+    MainFrame ..> BrandDesigner : creates
+    MainFrame ..> UIUXDesigner : creates
+    MainConsole --> IManagement : management
+    MainConsole ..> Management : creates
     MainConsole ..> BrandDesigner : creates
     MainConsole ..> UIUXDesigner : creates
-    XFrame --> IManagement : uses
-    XFrame --> XAdapter : uses
-    XFrame --> Validator : validates form
-    XFrame --> Formatter : formats display
-    XFrame ..> XListener : binds
-    XEventHandler --> XFrame : delegates
-    XEventHandler ..> EventHandlerCatalog : registers
-    XListener ..> EventHandlerCatalog : dispatches
-    XAdapter ..> EventHandlerCatalog : dispatches
-    EventHandlerCatalog ..> EventCatalog : maps
-    Validator ..> ValidationResult : returns
-    DesignerTestRunner --> Management : tests
-    DesignerTestRunner --> Validator : tests
-    DesignerTestRunner --> Formatter : tests
 ```
+
+---
+
+## Cấu hình Cơ sở dữ liệu MySQL (XAMPP)
+
+Mở **XAMPP Control Panel** và khởi động **MySQL** (mặc định `localhost:3306`, user `root`, mật khẩu rỗng theo cấu hình trong `util.DatabaseConnection`). Tạo database `designer_management` và bảng `designers` 8 cột (kiểu dữ liệu dưới đây tương thích với câu lệnh SQL trong `SQLManagement`):
+
+```sql
+CREATE DATABASE IF NOT EXISTS designer_management
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE designer_management;
+
+CREATE TABLE IF NOT EXISTS designers (
+  ID VARCHAR(50) PRIMARY KEY,
+  Name VARCHAR(150) NOT NULL,
+  dateOfBirth VARCHAR(30) NOT NULL,
+  phoneNumber VARCHAR(30) NOT NULL,
+  specialization VARCHAR(100) NOT NULL,
+  software VARCHAR(100) NOT NULL,
+  numberOfProduct INT NOT NULL DEFAULT 0,
+  salary DOUBLE NOT NULL DEFAULT 0
+);
+```
+
+> **Lưu ý ánh xạ dữ liệu:** Khi đọc từ bảng `designers` (`mapRow`), nếu `ID` bắt đầu bằng `UX` hoặc `specialization` chứa `UI` / `UX`, bản ghi được tạo thành `UIUXDesigner`, ngược lại là `BrandDesigner`. Do bảng chỉ lưu 8 cột nên các thuộc tính `yearsOfExperience`, `bonusPerPublication` và `uxResearchAllowance` được gán mặc định `0` khi đọc từ MySQL hoặc nhập qua form rút gọn.
 
 ---
 
@@ -240,18 +318,33 @@ classDiagram
 
 ### Yêu cầu môi trường
 
-- **JDK:** Java 17 trở lên (đã kiểm thử với JDK 21).
-- **Hệ điều hành:** Windows (sử dụng các script `.bat` ở thư mục gốc).
+- **JDK:** Java 17 trở lên (mã nguồn dùng cú pháp `switch ->` và pattern matching `instanceof`).
+- **MySQL Server** (khuyến nghị XAMPP) — tùy chọn; nếu MySQL chưa bật, `MainFrame` vẫn chạy bình thường ở `[File Mode]`.
+- **JDBC Driver:** đặt file `mysql-connector-j-*.jar` vào thư mục `lib/`.
 
-### Chạy ứng dụng & kiểm thử bằng file `.bat`
-
-- **Chạy giao diện dòng lệnh (CLI):** `.\run_cli.bat` (khởi chạy `ui.MainConsole`)
-- **Chạy giao diện đồ họa (Swing GUI):** `.\run_gui.bat` (khởi chạy `ui.XFrame` / `ui.MainFrame`)
-- **Chạy bộ kiểm thử tự động:** `.\run_tests.bat` (khởi chạy `test.DesignerTestRunner`)
-- **Đóng gói file `.jar` thực thi:** `.\build_jar.bat` (xuất file `dist\DesignerManagementSystem.jar`)
-
-### Chạy trực tiếp file `.jar` sau khi build
+### Biên dịch và chạy bằng dòng lệnh (Windows PowerShell)
 
 ```powershell
-java -jar .\dist\DesignerManagementSystem.jar
+# Biên dịch toàn bộ 4 package vào thư mục out/
+javac -encoding UTF-8 -cp "lib\*" -d out src\model\*.java src\util\*.java src\service\*.java src\ui\*.java
+
+# Chạy giao diện đồ họa Swing (tự chọn MySQL Mode / File Mode)
+java "-Dfile.encoding=UTF-8" -cp "out;lib\*" ui.MainFrame
+
+# Chạy giao diện dòng lệnh (CLI - File Mode)
+java "-Dfile.encoding=UTF-8" -cp "out;lib\*" ui.MainConsole
 ```
+
+### Chạy trên macOS / Linux
+
+```bash
+javac -encoding UTF-8 -cp "lib/*" -d out src/model/*.java src/util/*.java src/service/*.java src/ui/*.java
+java -Dfile.encoding=UTF-8 -cp "out:lib/*" ui.MainFrame
+java -Dfile.encoding=UTF-8 -cp "out:lib/*" ui.MainConsole
+```
+
+### Chạy bằng script `.bat` trên Windows (nếu giữ lại trong repo)
+
+- **Chạy giao diện đồ họa (Swing GUI):** `.\run_gui.bat`
+- **Chạy giao diện dòng lệnh (CLI):** `.\run_cli.bat`
+- **Đóng gói file `.jar`:** `.\build_jar.bat` (chạy bằng `java -jar .\dist\DesignerManagementSystem.jar` với driver MySQL trên classpath nếu chạy `[MySQL Mode]`)
