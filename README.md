@@ -66,10 +66,6 @@ DesignerManagementSystem/
 │   └── util/
 │       └── DatabaseConnection.java    # Nạp driver & tạo kết nối MySQL JDBC
 ├── designers.txt                      # Dữ liệu văn bản (UTF-8, phân cách ';')
-├── build_jar.bat                      # Đóng gói file .jar thực thi (nếu sử dụng)
-├── manifest.txt                       # Khai báo Main-Class cho file .jar (nếu sử dụng)
-├── run_cli.bat                        # Chạy giao diện dòng lệnh (ui.MainConsole)
-├── run_gui.bat                        # Chạy giao diện đồ họa (ui.MainFrame)
 └── README.md
 ```
 
